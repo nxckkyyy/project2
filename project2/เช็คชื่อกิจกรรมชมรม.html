@@ -1,0 +1,2571 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เช็คชื่อกิจกรรมแผนกและหน้าเสาธง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap-utilities.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff;
+  --tint:#eef5f0;
+  --card:#fff;
+  --text:#26331f;
+  --muted:#607d3b;
+  --accent:#b2d3c2;
+  --accent-d:#98bf64;
+  --strong:#607d3b;
+  --on:#26331f;
+  --line:#c9dfd1;
+  --red:#720a00;
+  --err:#720a00;
+  --soft:#728c69;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media not all{:root:not([data-theme="light"]){
+  --bg:#1b241c;--card:#232f25;--text:#e8f1ea;--muted:#a9c9b4;--accent:#b2d3c2;--accent-d:#98bf64;
+  --strong:#98bf64;--on:#1b241c;--line:#3a4d3d;--red:#720a00;--err:#ff9a8a
+}}
+:root[data-theme="dark"]{
+  --bg:#1b241c;--card:#232f25;--text:#e8f1ea;--muted:#a9c9b4;--accent:#b2d3c2;--accent-d:#98bf64;
+  --strong:#98bf64;--on:#1b241c;--line:#3a4d3d;--red:#720a00;--err:#ff9a8a
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;
+  min-height:100%;
+  background:var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  box-sizing:border-box;
+  -webkit-font-smoothing:antialiased;
+}
+body.home{align-items:flex-start;justify-content:stretch;padding:18px 24px}
+body:not([data-role="admin"]) .adm{display:none!important}
+.hide{display:none!important}
+.card{
+  width:100%;
+  max-width:400px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:28px 24px;
+}
+h1{font-size:1.35rem;margin:0 0 4px;text-align:center}
+h2{font-size:1.7rem;margin:56px 0 14px;color:var(--strong);text-align:center}
+p.sub{margin:0 0 20px;text-align:center;color:var(--muted);font-size:.9rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--tint);padding:4px;border-radius:12px;margin-bottom:18px}
+.tabs button{border:0;border-radius:9px;padding:10px 6px;font:inherit;font-size:0.86rem;font-weight:600;background:transparent;color:var(--muted);cursor:pointer;transition:all .18s ease;line-height:1.25}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on)}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 6px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-d);border-color:transparent}
+.go{width:100%;margin-top:16px;padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font:inherit;font-weight:700;cursor:pointer;transition:all .18s ease}
+.go:hover{background:var(--accent-d)}
+.go.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);box-shadow:none}
+.pwwrap{position:relative}
+.pwwrap input{padding-right:64px}
+.eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--strong);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;padding:6px 8px}
+.err{color:var(--err);font-size:.85rem;min-height:1.2em;margin-top:8px}
+.ok-msg{color:var(--strong);font-size:.85rem;min-height:1.2em;margin-top:8px;font-weight:600}
+#homeView,#classView,#profView{width:100%;max-width:none;margin:0}
+#homeView>:not(.top),#classView>:not(.top),#profView>:not(.top){max-width:1120px;margin-left:auto;margin-right:auto}
+.top{display:flex;align-items:center;gap:10px;position:relative;flex-wrap:wrap}
+.pill{
+  border:1px solid var(--soft);
+  background:#fff;
+  color:var(--text);
+  border-radius:99px;
+  padding:8px 18px;
+  font:inherit;
+  font-size:.92rem;
+  font-weight:500;
+  cursor:pointer;
+  transition:all .18s ease;
+  box-shadow:0 2px 6px rgba(36,51,30,0.03);
+}
+.pill:hover{background:var(--tint);border-color:var(--accent-d)}
+.pill[aria-pressed="true"]{background:var(--strong);color:#fff;border-color:var(--strong);font-weight:600;box-shadow:0 3px 10px rgba(74,119,52,0.25)}
+.pill:disabled{opacity:.45;cursor:default}
+.pill.small{padding:5px 13px;font-size:.82rem}
+.tb th{text-align:left;padding:10px 8px;border-bottom:2px solid var(--line);color:var(--strong);font-size:.88rem;font-weight:600}
+.cvhead{margin:18px 0 8px}
+.cvline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;font-size:1.05rem;font-weight:600;color:var(--strong)}
+.cvline select,.cvline input{width:auto;min-width:120px}
+
+/* ==============================================================
+   สไตล์กระดาษเช็คชื่อ และการแสดงผลบนมือถือแบบ Responsive
+   ============================================================== */
+.stackwrap{display:flex;align-items:flex-start;gap:10px;margin:18px 0 8px;width:100%}
+.stackwrap .nav{align-self:center;font-size:1.4rem;padding:6px 14px}
+.pwrap{flex:1;min-width:0;display:flex;gap:20px 44px;flex-wrap:wrap;align-items:flex-start}
+.pwrap .paper{flex:1 1 500px;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+
+.paper{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:0 0 14px 0;box-shadow:0 3px 12px rgba(36,51,30,0.05);transition:all .2s ease;position:relative}
+.paper.s1{box-shadow:0 3px 12px rgba(36,51,30,0.05),6px 6px 0 -1px #fff,6px 6px 0 0 var(--line)}
+.paper.s2{box-shadow:0 3px 12px rgba(36,51,30,0.05),6px 6px 0 -1px #fff,6px 6px 0 0 var(--line),12px 12px 0 -1px #fff,12px 12px 0 0 var(--line)}
+
+.paper.fullview{
+  position:fixed!important;inset:0!important;z-index:99!important;width:100vw!important;height:100vh!important;
+  max-width:100vw!important;margin:0!important;border-radius:0!important;padding:16px!important;box-sizing:border-box!important;
+  overflow:auto!important;background:#fff!important;box-shadow:none!important
+}
+
+.paper-tools{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+.btn-zoom{border:1px solid var(--soft);background:var(--tint);color:var(--strong);padding:5px 12px;border-radius:99px;font:inherit;font-size:.85rem;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all .15s ease}
+.btn-zoom:hover{background:var(--accent);color:#1b3213}
+
+.pside{flex:0 0 230px;font-weight:600;color:var(--strong);padding:6px 0 0 10px;word-break:break-word}
+.pside small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.ph{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:600;font-size:1rem;margin-bottom:18px;color:var(--strong)}
+.paper .tb-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:10px}
+.paper .tb th{font-size:.92rem;padding:9px 8px;border-bottom:2px solid var(--accent);white-space:nowrap}
+.paper .tb td{font-size:.96rem;padding:9px 8px;white-space:nowrap}
+.paper .tb input{padding:7px;font-size:.92rem;min-width:130px}
+
+.tap:hover{background:var(--tint)}
+.dot{display:inline-block;width:24px;height:24px;border-radius:50%;border:2px solid var(--soft);box-sizing:border-box;vertical-align:middle;transition:all .15s ease}
+.dot.on{background:var(--strong);border-color:var(--strong);box-shadow:inset 0 0 0 4px #fff}
+.dot.on.a{background:var(--red);border-color:var(--red)}
+.goto{text-align:center;margin:22px 0}.goto input{width:80px;display:inline-block}
+.sp{flex:1}
+.bar{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:8px 0 24px}
+.mkrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mkrow>*{flex:0 0 auto;width:auto;min-width:0}
+.paper.editing{outline:2px solid var(--accent-d);outline-offset:2px}
+.editnote{color:var(--strong);font-size:.9rem;margin:-10px 0 12px;font-weight:500}
+.tap{cursor:pointer}
+.uname{cursor:pointer;font-weight:600;max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--strong)}
+
+/* Avatar ใน Navbar */
+.avatar{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:2px solid var(--soft);
+  background:var(--tint);
+  color:var(--strong);
+  font:inherit;
+  font-weight:700;
+  cursor:pointer;
+  overflow:hidden;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .18s ease;
+}
+.avatar:hover{border-color:var(--strong);transform:scale(1.05)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+.menu{position:absolute;right:0;top:52px;z-index:25;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;min-width:230px;box-shadow:0 8px 24px rgba(36,51,30,0.12)}
+.menu div{padding:8px 12px;color:var(--muted);font-size:.85rem;font-weight:500;border-bottom:1px solid var(--line)}
+.link{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--text);font:inherit;font-size:0.92rem;padding:9px 12px;border-radius:8px;cursor:pointer;transition:all .15s ease}
+.link:hover{background:var(--tint);color:var(--strong)}
+
+/* ==============================================================
+   ปุ่มระดับชั้นเรียน (Classroom Buttons):
+   โปร่งใส ไม่มีพื้นหลัง เมื่อ Hover หรือถูกเลือกจะมีพื้นหลัง มีมิติสวยงาม
+   ============================================================== */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(105px,105px));
+  justify-content:start;
+  gap:26px 36px;
+}
+.cell{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  align-items:center;
+}
+.sq{
+  position:relative;
+  width:105px;
+  height:105px;
+  aspect-ratio:1;
+  /* โปร่งใส ไม่มีพื้นหลัง ตามความต้องการ */
+  background:transparent;
+  color:var(--strong);
+  font:inherit;
+  font-weight:700;
+  font-size:1.45rem;
+  letter-spacing:-0.5px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid var(--soft);
+  border-radius:18px;
+  box-sizing:border-box;
+  /* มิติแบบโปร่งใส มีเงาจางๆ */
+  box-shadow:0 3px 12px rgba(36,51,30,0.04), inset 0 1px 0 rgba(255,255,255,0.8);
+  transition:all .22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* เมื่อนำเมาส์ชี้ (Hover) จะมีพื้นหลังสีเขียวพิตาสิโอสวยงาม มีมิติยกตัว */
+.sq:hover{
+  background:linear-gradient(145deg, #d8efd2 0%, #bde4b3 100%);
+  border-color:var(--accent-d);
+  color:#1b3213;
+  transform:translateY(-5px) scale(1.02);
+  box-shadow:0 10px 22px rgba(114, 168, 88, 0.28), 0 2px 6px rgba(0,0,0,0.06);
+}
+
+/* เมื่อถูกคลิก / เลือก (Active or Selected) */
+.sq:active, .sq.selected{
+  background:linear-gradient(145deg, #acdca3 0%, #8ecb84 100%);
+  border-color:#53853f;
+  color:#152910;
+  transform:translateY(-1px) scale(0.98);
+  box-shadow:0 4px 12px rgba(83, 133, 63, 0.3);
+}
+
+/* ปุ่มเพิ่มชั้นเรียน (+) */
+.sq.plus{
+  background:transparent;
+  border:2px dashed var(--soft);
+  color:var(--muted);
+  font-size:2.2rem;
+  font-weight:300;
+  box-shadow:none;
+}
+.sq.plus:hover{
+  background:var(--tint);
+  border-color:var(--accent-d);
+  color:var(--strong);
+  border-style:solid;
+  transform:translateY(-5px) scale(1.02);
+  box-shadow:0 8px 20px rgba(114, 168, 88, 0.2);
+}
+
+/* ปุ่มแก้ไข/ลบห้อง (...) */
+.sq .x{
+  position:absolute;
+  top:6px;
+  right:8px;
+  font-size:.75rem;
+  color:var(--muted);
+  font-weight:500;
+  padding:3px 5px;
+  line-height:1;
+  border-radius:6px;
+  transition:all .15s ease;
+}
+.sq .x:hover{
+  color:var(--red);
+  background:rgba(179, 38, 30, 0.1);
+}
+
+.grp{grid-column:1/-1;font-weight:700;font-size:.95rem;color:var(--strong);border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:14px}
+.cap{
+  font-size:.88rem;
+  color:var(--muted);
+  text-align:center;
+  font-weight:500;
+  margin-top:2px;
+}
+.empty{color:var(--muted);font-size:.92rem}
+.box.wide{max-width:580px}
+.pbar{height:10px;border-radius:99px;background:var(--tint);overflow:hidden;margin:6px 0 12px}
+.pbar span{display:block;height:100%;background:var(--accent-d)}
+.sumt th,.sumt td{text-align:center;padding:9px 6px}
+.sumt th:first-child,.sumt td:first-child{text-align:left}
+.sumev{font-size:.92rem;padding:8px 0;border-bottom:1px solid var(--line)}
+
+/* ==============================================================
+   ช็อตโน้ตโปสเตอร์: สี่เหลี่ยมจัตุรัส ด้านละประมาณครึ่งหนึ่งของความยาวภาพโปสเตอร์
+   กว้างเท่ากับยาว (1:1) เลื่อนอ่านข้างในได้ ไม่ขยายขนาดเด็ดขาด
+   ============================================================== */
+.act{position:relative;cursor:pointer;overflow:hidden;border-radius:16px}
+.poster{border:2px solid var(--soft);border-radius:16px;background:var(--card);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);box-shadow:0 4px 18px rgba(0,0,0,.04)}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ป้ายบอกสถานะโน้ตย่อที่มุมบนขวา */
+.note-pin-badge{
+  position:absolute;
+  top:12px;
+  right:12px;
+  background:rgba(255,255,255,.94);
+  color:var(--strong);
+  font-size:0.76rem;
+  font-weight:500;
+  letter-spacing:.02em;
+  padding:5px 13px;
+  border-radius:99px;
+  border:1px solid var(--line);
+  box-shadow:0 2px 8px rgba(36,51,30,.10);
+  display:flex;
+  align-items:center;
+  gap:4px;
+  pointer-events:none;
+  transition:all .2s ease;
+  z-index:2;
+}
+.act.open .note-pin-badge{opacity:0;visibility:hidden}
+@media (hover:hover){
+  .act:hover .note-pin-badge{opacity:0;visibility:hidden}
+}
+
+/* ช็อตโน้ตทรงสี่เหลี่ยมจัตุรัส ด้านละประมาณครึ่งหนึ่งของความยาวภาพโปสเตอร์ */
+.info{
+  position:absolute;
+  top:12px;
+  right:12px;
+  /* ความยาวประมาณครึ่งหนึ่งของความยาวโปสเตอร์ และความกว้างเท่ากับความยาว */
+  width:clamp(190px,36%,290px);
+  aspect-ratio:1 / 1 !important;
+  max-height:calc(100% - 24px);
+  overflow-y:auto !important;
+  overflow-x:hidden !important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  box-sizing:border-box;
+  border:1px solid var(--line);
+  border-top:3px solid var(--strong);
+  border-radius:10px;
+  background:#fff;
+  box-shadow:0 10px 28px rgba(36,51,30,.16), 0 2px 6px rgba(36,51,30,.06);
+  padding:12px 15px 14px;
+  font-size:0.8rem;
+  line-height:1.5;
+  opacity:0;
+  visibility:hidden;
+  transform:scale(0.95);
+  transition:all .22s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events:none;
+  scrollbar-width:thin;
+  scrollbar-color:var(--accent-d) transparent;
+  z-index:3;
+}
+
+.act.open .info{
+  opacity:1;
+  visibility:visible;
+  transform:scale(1);
+  pointer-events:auto;
+}
+@media (hover:hover){
+  .act:hover .info{
+    opacity:1;
+    visibility:visible;
+    transform:scale(1);
+    pointer-events:auto;
+  }
+}
+
+.note-header{
+  font-weight:600;
+  color:var(--strong);
+  font-size:0.78rem;
+  letter-spacing:.04em;
+  border-bottom:1px solid var(--line);
+  padding-bottom:7px;
+  margin-bottom:9px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.note-close{
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  font-size:0.85rem;
+  line-height:1;
+  padding:2px 4px;
+  cursor:pointer;
+  border-radius:4px;
+}
+.note-close:hover{
+  color:var(--red);
+  background:rgba(0,0,0,0.06);
+}
+
+.info b{display:block;color:var(--soft);font-size:0.68rem;font-weight:600;letter-spacing:.04em;margin-top:9px;margin-bottom:1px}
+.info b:first-child{margin-top:0}
+.info span{white-space:pre-wrap;word-break:break-word;color:var(--text);display:block}
+.info::-webkit-scrollbar{width:5px}
+.info::-webkit-scrollbar-thumb{background:var(--accent-d);border-radius:5px}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;backdrop-filter:blur(3px)}
+.box{background:var(--card);border-radius:18px;padding:24px;width:100%;max-width:420px;max-height:90%;overflow:auto;box-sizing:border-box;box-shadow:0 12px 36px rgba(0,0,0,.15)}
+.box h3{margin:0 0 8px;color:var(--strong);font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.tb{width:100%;border-collapse:collapse;font-size:.92rem}
+.tb td{padding:9px 7px;border-bottom:1px solid var(--line)}
+.mini{border:0;background:transparent;color:var(--strong);font:inherit;cursor:pointer;padding:5px 8px;border-radius:6px;transition:all .15s ease}
+.mini:hover{background:var(--tint)}
+.mini.del{color:var(--red)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--strong);color:#fff;padding:10px 20px;border-radius:99px;z-index:999;font-size:.92rem;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+
+/* ==============================================================
+   หน้าโปรไฟล์และสรุปผลรายบุคคล (Dedicated Full Page)
+   ============================================================== */
+.prof-banner{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 4px 18px rgba(36,51,30,.04);margin-bottom:20px}
+.prof-header{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+
+/* กรอบรูปโปรไฟล์และการอัปโหลด */
+.prof-avatar-wrap{position:relative;width:82px;height:82px;flex-shrink:0}
+.prof-avatar{
+  width:82px;
+  height:82px;
+  border-radius:50%;
+  border:3px solid var(--accent-d);
+  background:var(--accent);
+  color:var(--strong);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2rem;
+  font-weight:700;
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(36,51,30,0.1);
+  transition:all .2s ease;
+  padding:0;
+}
+.prof-avatar:hover{transform:scale(1.03);border-color:var(--strong)}
+.prof-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-camera-badge{
+  position:absolute;
+  bottom:0;
+  right:0;
+  width:26px;
+  height:26px;
+  border-radius:50%;
+  background:var(--strong);
+  color:#fff;
+  border:2px solid #fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  transition:all .15s ease;
+  padding:0;
+}
+.pf-camera-badge:hover{transform:scale(1.1);background:var(--primary-btn)}
+
+.prof-meta{flex:1;min-width:200px}
+.prof-meta h3{margin:0 0 6px;font-size:1.35rem;color:var(--strong);font-weight:700}
+.prof-badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:.8rem;font-weight:600;background:var(--tint);border:1px solid var(--soft);color:var(--strong)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:16px 0}
+.stat-box{background:var(--tint);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+.stat-box .val{font-size:1.6rem;font-weight:700;color:var(--strong)}
+.stat-box .lbl{font-size:.82rem;color:var(--muted);margin-top:2px}
+
+/* Responsive Mobile Adjustments */
+@media (max-width: 680px){
+  body.home{padding:14px 12px}
+  .stackwrap{flex-direction:column}
+  .stackwrap .nav{display:none}
+  .mob-nav,.mob-nav.d-block{display:flex!important;justify-content:space-between;width:100%;margin-bottom:10px}
+  .pwrap{flex-direction:column;width:100%;gap:16px}
+  .pside{width:100%;flex:auto;background:var(--tint);border-radius:10px;padding:14px;box-sizing:border-box}
+  .grid{gap:16px 20px;justify-content:center}
+  .info{
+    width:calc(46% - 8px);
+    min-width:150px;
+    font-size:0.7rem;
+    padding:8px 10px 10px;
+    top:8px;
+    right:8px;
+  }
+  .note-header{font-size:0.72rem;margin-bottom:6px;padding-bottom:5px}
+  .info b{font-size:0.64rem;margin-top:5px}
+  .note-pin-badge{
+    font-size:0.7rem;
+    padding:3px 8px;
+    top:8px;
+    right:8px;
+  }
+}
+@media (max-width: 380px){
+  .info{
+    font-size:0.68rem;
+    padding:6px 8px;
+  }
+}
+/* ===== ปรับดีไซน์: เรียบหรู มีมิติ ===== */
+:root{--bg:#f5f9f6;--line:#dbe7de;--shadow:0 1px 2px rgba(36,51,30,.06),0 10px 26px -10px rgba(36,51,30,.16)}
+body{background:radial-gradient(1100px 420px at 50% -180px,#e3f0e7,transparent),var(--bg)}
+.card{box-shadow:var(--shadow);border-radius:20px;border-color:var(--line)}
+.tabs{background:#e8f0ea}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--strong);box-shadow:0 1px 4px rgba(36,51,30,.18)}
+.pill{border-radius:10px;border-color:var(--line);box-shadow:0 1px 2px rgba(36,51,30,.06)}
+.pill:hover{transform:translateY(-1px);box-shadow:0 5px 14px -3px rgba(36,51,30,.18)}
+.pill[aria-pressed="true"]{background:linear-gradient(180deg,#6f9348,#607d3b);box-shadow:0 5px 14px -3px rgba(96,125,59,.5)}
+.go{background:linear-gradient(180deg,#a9d06f,#98bf64);box-shadow:0 5px 14px -4px rgba(96,125,59,.55);border-radius:12px}
+.go:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.go.ghost{background:#fff;box-shadow:none}
+.top{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.sq{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.avatar{box-shadow:0 2px 8px rgba(36,51,30,.2)}
+.prof-banner,.box{box-shadow:var(--shadow)}
+.tb th{position:sticky;top:0;background:#fff}
+.tb tr:nth-child(even) td{background:#f8fbf8}
+.fq{flex:1;max-width:240px;min-width:140px}
+#loginView{max-width:460px}
+.tabs{padding:5px;gap:8px}
+.tabs button{padding:14px 10px;font-size:1.02rem}
+.pwrap{position:relative}
+.ptr{display:flex;gap:8px;align-items:center;margin-left:auto}
+.paper.ghost{position:absolute;z-index:1;pointer-events:none;margin:0;animation:ghostOut .62s ease forwards}
+@keyframes ghostOut{0%{transform:none;filter:none}100%{transform:translate(-1.5%,1.5%) rotate(-1.6deg) scale(.985);filter:brightness(.93)}}
+.pfa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.pfa-card{text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;font:inherit;color:var(--text);cursor:pointer;box-shadow:var(--shadow);transition:all .2s ease}
+.pfa-card:hover{transform:translateY(-3px);border-color:var(--accent-d)}
+.pfa-card b{display:block;color:var(--strong);margin-bottom:3px}
+.pfa-card span{font-size:.82rem;color:var(--muted)}
+@keyframes flipN{0%{transform:translate(58%,-7%) rotate(10deg);box-shadow:0 30px 50px -10px rgba(36,51,30,.4)}55%{transform:translate(6%,-3%) rotate(1.5deg) scale(1.015);box-shadow:0 22px 40px -12px rgba(36,51,30,.32)}100%{transform:none}}
+@keyframes flipP{0%{transform:translate(-58%,-7%) rotate(-10deg);box-shadow:0 30px 50px -10px rgba(36,51,30,.4)}55%{transform:translate(-6%,-3%) rotate(-1.5deg) scale(1.015);box-shadow:0 22px 40px -12px rgba(36,51,30,.32)}100%{transform:none}}
+.paper.flipN{position:relative;z-index:5;animation:flipN .62s cubic-bezier(.25,.8,.3,1)}
+.paper.flipP{position:relative;z-index:5;animation:flipP .62s cubic-bezier(.25,.8,.3,1)}
+@media (prefers-reduced-motion:reduce){.paper.flipN,.paper.flipP{animation:none}}
+
+/* หน้าหลัก: โปรไฟล์อยู่มุมขวาบนเสมอ ปุ่มสลับกิจกรรมตัดบรรทัดภายในกลุ่มของตัวเอง */
+#homeTop{flex-wrap:nowrap;align-items:flex-start}
+#homeTop .pills{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 auto;min-width:0}
+#homeTop .pills .pill{white-space:nowrap}
+#homeTop .sp{display:none}
+#homeTop .uname{flex:0 1 auto;min-width:0;align-self:center}
+#homeTop .avatar{flex:0 0 auto}
+#profView .top.mb-3{margin-bottom:20px!important}
+@media (max-width:520px){#homeTop .uname{max-width:32vw;font-size:.85rem}}
+</style>
+</head>
+<body>
+
+<!-- ==============================================================
+     หน้า 1: ล็อกอิน (Login View)
+     ============================================================== -->
+<main class="card" id="loginView">
+  <h1>เช็คชื่อกิจกรรมแผนก</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-user" aria-selected="true">นักเรียน นักศึกษา</button>
+    <button role="tab" id="tab-admin" aria-selected="false">ครู อาจารย์</button>
+  </div>
+  <label for="pw" id="lbl">รหัสนักศึกษา</label>
+  <div class="pwwrap">
+    <input id="pw" type="password" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="กรอกรหัสนักศึกษา">
+    <button type="button" class="eye" id="eye" aria-label="แสดงหรือซ่อนรหัสผ่าน">แสดง</button>
+  </div>
+  <div class="err" id="err" role="alert"></div>
+  <button class="go" id="go">เข้าสู่ระบบ</button>
+</main>
+
+<!-- ==============================================================
+     หน้า 2: หน้าหลัก (Home View)
+     ============================================================== -->
+<div id="homeView" class="hide">
+  <header class="top" id="homeTop">
+    <div class="pills">
+      <button class="pill" id="tClub" aria-pressed="true">กิจกรรมชมรม</button>
+      <button class="pill" id="tFlag" aria-pressed="false">กิจกรรมหลัก</button>
+    </div>
+    <span class="sp"></span>
+    <div id="profBox" style="display:contents"><span class="uname" id="uname"></span>
+    <button class="avatar" id="avatar" aria-label="โปรไฟล์"></button>
+    <div class="menu hide" id="menu">
+      <div id="menuRole"></div>
+      <button class="link" id="openProf">โปรไฟล์ของฉัน</button>
+      <button class="link adm" id="openStu">จัดการรายชื่อนักศึกษา</button>
+      <button class="link adm" id="openPromote">เลื่อนระดับชั้นประจำปี</button>
+      <button class="link adm" id="openPw">เปลี่ยนรหัสผ่าน (ครู / กรรมการ)</button>
+      <button class="link" id="out">ออกจากระบบ</button>
+    </div></div>
+  </header>
+  <section id="secClasses"><div class="grid" id="grid" style="margin-top:20px"></div></section>
+  <section id="secAct">
+    <h2 id="hAct">กิจกรรมครั้งถัดไป</h2>
+    <div class="act">
+      <div class="poster" id="poster"></div>
+      <div class="note-pin-badge" id="notePinBadge">รายละเอียดกิจกรรม</div>
+      <!-- ช็อตโน้ตสี่เหลี่ยมจัตุรัส ด้านละประมาณครึ่งหนึ่งของภาพโปสเตอร์ -->
+      <div class="info" id="info"></div>
+    </div>
+    <button class="go adm" id="editAct">แก้ไขประกาศ</button>
+  </section>
+</div>
+
+<!-- ==============================================================
+     หน้า 3: หน้าเช็คชื่อรายห้อง (Class View) พร้อม Fullscreen View
+     ============================================================== -->
+<div id="classView" class="hide">
+  <header class="top" id="cvTop">
+    <button class="pill" id="cvBack">← กลับหน้าหลัก</button>
+    <span class="sp"></span>
+    <button class="pill adm" id="cvExp" title="ส่งออกเป็นไฟล์ Excel">ส่งออก Excel</button>
+    <button class="pill adm" id="cvPdfSingle" style="border-color:var(--strong);font-weight:600" title="ส่งออก PDF เฉพาะกระดาษแผ่นนี้">PDF ครั้งนี้</button>
+    <button class="pill adm" id="cvPdf" title="ส่งออกเป็น PDF แผ่นรายงานแต่ละครั้ง พร้อมสรุปรายบุคคล">PDF รวมเทอม</button>
+  </header>
+  
+  <div class="cvhead">
+    <div class="cvline" id="lnYear">สรุปผลการเข้ากิจกรรม เทอม <select id="cvTerm"><option>1</option><option>2</option></select> ปีการศึกษา <select id="cvYear"></select> ของระดับชั้น <b id="cvCls"></b></div>
+    <div class="cvline" id="lnAct">ชื่อกิจกรรม <select id="cvAct"></select></div>
+    <div class="hide" id="lnWeek"><select id="cvWeek"></select></div>
+    <div class="cvline adm hide" id="cvAddBox"><span id="cvAddLbl"></span><input id="cvAddIn"><button class="pill" id="cvAddOk">เพิ่ม</button><button class="pill" id="cvAddNo">ยกเลิก</button></div>
+  </div>
+  <div class="err" id="cvMsg" role="status"></div>
+  <div class="mkrow adm"><input id="cvDate" type="date"><button class="pill" id="cvAdd">+ สร้างกระดาษครั้งใหม่</button></div>
+  
+  <div class="stackwrap" style="margin:18px 0 0">
+    <button class="pill nav" aria-hidden="true" tabindex="-1" style="visibility:hidden">‹</button>
+    <div class="pwrap">
+      <div style="flex:1 1 420px;margin:0 14px 0 0">
+        <input id="cvQ" placeholder="ค้นหาด้วยรหัสหรือชื่อ" style="max-width:260px">
+      </div>
+    </div>
+  </div>
+
+  <!-- ปุ่มนำทางสำหรับจอมือถือ -->
+  <div class="mob-nav d-block d-md-none" style="display:flex;justify-content:space-between;margin:8px 0">
+    <span style="margin:0 auto;font-size:0.9rem;font-weight:600" id="cvPageInd"></span>
+  </div>
+
+  <div class="stackwrap">
+    <button class="pill nav" id="cvPrev" aria-label="ครั้งก่อนหน้า">‹</button>
+    <div class="pwrap">
+      <div class="paper" id="cvPaper"></div>
+      <div class="pside" id="cvSide"></div>
+    </div>
+    <button class="pill nav" id="cvNext" aria-label="ครั้งถัดไป">›</button>
+  </div>
+  
+  <div class="goto">ไปที่ครั้งที่ <input id="cvGo" type="number" min="1"> จากทั้งหมด <span id="cvTot">0</span> ครั้ง</div>
+  <div class="bar adm">
+    <button class="pill" id="cvDel">ลบกระดาษนี้</button>
+    <button class="pill" id="cvEdit">แก้ไขข้อมูล</button>
+    <button class="pill" id="cvSave">บันทึก</button>
+  </div>
+</div>
+
+<!-- ==============================================================
+     หน้า 4: หน้าโปรไฟล์ของฉัน และ สรุปผลรายบุคคล (Dedicated Page)
+     ============================================================== -->
+<div id="profView" class="hide">
+  <header class="top mb-3" style="margin-bottom:20px">
+    <button class="pill" id="pfBack">← กลับหน้าหลัก</button>
+    <span class="sp"></span>
+    <button class="pill" id="pfPrintPdf" style="background:var(--accent);font-weight:600">พิมพ์ / บันทึกเป็น PDF รายบุคคล</button>
+  </header>
+
+  <!-- ข้อมูลส่วนตัว Banner พร้อมฟังก์ชันเปลี่ยนรูปโปรไฟล์ -->
+  <div class="prof-banner">
+    <div class="prof-header">
+      <div class="prof-avatar-wrap">
+        <div class="prof-avatar" id="pfAvatar" title="คลิกเพื่อเปลี่ยนรูปโปรไฟล์">U</div>
+        <button type="button" class="pf-camera-badge" id="pfAvatarBtn" title="เปลี่ยนรูปโปรไฟล์" aria-label="เปลี่ยนรูปโปรไฟล์">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+        </button>
+        <input type="file" id="pfPhotoInput" accept="image/*" style="display:none">
+      </div>
+      <div class="prof-meta">
+        <h3 id="pfNameMain">-</h3>
+        <div style="margin-bottom:6px">
+          <span class="prof-badge" id="pfRoleBadge">นักเรียน / นักศึกษา</span>
+          <span class="empty" style="margin-left:8px">รหัสประจำตัว: <strong id="pfIdMain" class="font-monospace">-</strong></span>
+        </div>
+        <div class="empty">ระดับชั้น: <strong id="pfClsMain">-</strong></div>
+        <div style="margin-top:10px" id="pfPhotoActions">
+          <button type="button" class="pill small" id="pfChangePhotoBtn" style="font-size:0.8rem;padding:4px 12px">เปลี่ยนรูปโปรไฟล์</button>
+          <button type="button" class="mini del hide" id="pfDelPhotoBtn" style="font-size:0.8rem;margin-left:6px">ลบรูป</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pfAdmin" class="pfa-grid hide">
+    <button class="pfa-card" data-go="classSum"><b>สรุปผลรายห้องเรียน</b><span>ผลรายบุคคลและสถิติการเข้ากิจกรรมในแต่ละระดับชั้น</span></button>
+    <button class="pfa-card" data-go="openStu"><b>จัดการรายชื่อนักศึกษา</b><span>เพิ่ม แก้ไข ลบ และนำเข้าจาก Excel</span></button>
+    <button class="pfa-card" data-go="openPromote"><b>เลื่อนระดับชั้นประจำปี</b><span>ย้ายชั้นนักศึกษาขึ้นปีใหม่</span></button>
+    <button class="pfa-card" data-go="export"><b>ส่งออกและพิมพ์รายงาน</b><span>Excel / PDF รายห้องเรียน</span></button>
+    <button class="pfa-card" data-go="editAct"><b>แก้ไขประกาศกิจกรรม</b><span>โปสเตอร์และรายละเอียดกิจกรรม</span></button>
+    <button class="pfa-card" data-go="openPw"><b>เปลี่ยนรหัสผ่าน</b><span>รหัสผ่านครู อาจารย์</span></button>
+    <button class="pfa-card" data-go="out"><b>ออกจากระบบ</b><span>สิ้นสุดการใช้งาน</span></button>
+  </div>
+  <!-- สรุปผลรายห้องเรียน (สำหรับครู) -->
+  <div id="pfClassSec" class="hide" style="margin-bottom:24px">
+    <div class="cvhead" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+        <b style="color:var(--strong);font-size:1.1rem">สรุปผลรายห้องเรียน</b>
+        <button class="pill small" id="tcClose" type="button">ปิดส่วนนี้</button>
+      </div>
+      <div class="row">
+        <div><label style="margin:0 0 4px">ระดับชั้น</label><select id="tcCls"></select></div>
+        <div><label style="margin:0 0 4px">ประเภทกิจกรรม</label><select id="tcType"><option value="club">กิจกรรมชมรม</option><option value="flag">กิจกรรมหลัก</option></select></div>
+        <div><label style="margin:0 0 4px">ปีการศึกษา</label><select id="tcYear"></select></div>
+        <div><label style="margin:0 0 4px">ภาคเรียน (เทอม)</label><select id="tcTerm"><option value="1">เทอม 1</option><option value="2">เทอม 2</option></select></div>
+      </div>
+    </div>
+    <div id="tcBody" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 4px 16px rgba(0,0,0,.04)"></div>
+  </div>
+  <div id="pfFilters" class="cvhead" style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px">
+    <div class="row align-items-center">
+      <div>
+        <label style="margin:0 0 4px">เลือกประเภทกิจกรรม</label>
+        <select id="pfType"><option value="club">กิจกรรมชมรม</option><option value="flag">กิจกรรมหลัก</option></select>
+      </div>
+      <div>
+        <label style="margin:0 0 4px">ปีการศึกษา</label>
+        <select id="pfYear"></select>
+      </div>
+      <div>
+        <label style="margin:0 0 4px">ภาคเรียน (เทอม)</label>
+        <select id="pfTerm"><option value="1">เทอม 1</option><option value="2">เทอม 2</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- เนื้อหารายงานสรุปผลรายบุคคล -->
+  <div id="pfReportContent" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 4px 16px rgba(0,0,0,.04)">
+    <div id="pfSum"></div>
+  </div>
+</div>
+
+<!-- ==============================================================
+     โมดอลต่างๆ (ระดับชั้น, ประกาศกิจกรรม, จัดการรายชื่อ, เลื่อนชั้น, รหัสผ่าน)
+     ============================================================== -->
+<div class="modal hide" id="mClass"><div class="box">
+  <h3 id="cTitle">เพิ่มระดับชั้น</h3>
+  <label for="cType">ระดับชั้น</label><div class="row"><select id="cType"></select><select id="cYear"></select></div>
+  <label for="cRoom">ห้อง</label><input id="cRoom" type="number" min="1" max="30" value="1">
+  <div class="empty" id="cMoveNote" style="margin-top:8px;font-size:0.85rem"></div>
+  <div class="err" id="cErr"></div>
+  <div class="row"><button class="go ghost" data-close>ยกเลิก</button><button class="go ghost hide" id="cDel" style="color:var(--err)">ลบ</button><button class="go" id="cSave">บันทึก</button></div>
+</div></div>
+
+<div class="modal hide" id="mPromote"><div class="box wide">
+  <h3>🎓 เลื่อนระดับชั้นประจำปีการศึกษา</h3>
+  <p class="empty" style="margin-top:0">ระบบจะทำการเลื่อนระดับชั้นของนักศึกษาทุกคนขึ้น 1 ชั้นปีอัตโนมัติ (เช่น ปวช.1 ➜ ปวช.2, ปวช.3 ➜ จบการศึกษา)</p>
+  <div style="max-height:280px;overflow-y:auto;margin:12px 0">
+    <table class="tb" style="width:100%">
+      <thead>
+        <tr>
+          <th>ชั้นเรียนปัจจุบัน</th>
+          <th style="text-align:center">จำนวนนักศึกษา</th>
+          <th></th>
+          <th>เลื่อนไปยังชั้นเรียนใหม่</th>
+        </tr>
+      </thead>
+      <tbody id="promoList"></tbody>
+    </table>
+  </div>
+  <div class="err" id="pErr"></div>
+  <div class="row">
+    <button class="go ghost" data-close>ยกเลิก</button>
+    <button class="go" id="pConfirm">ยืนยันการเลื่อนระดับชั้น</button>
+  </div>
+</div></div>
+
+<div class="modal hide" id="mAct"><div class="box">
+  <h3>แก้ไขประกาศกิจกรรม</h3>
+  <label for="aImg">โปสเตอร์ (ไฟล์รูป สัดส่วน 16:9 ระบบจะตัดให้พอดีอัตโนมัติ)</label><input id="aImg" type="file" accept="image/*">
+  <label for="aDate">วันที่จัดกิจกรรม</label><input id="aDate" type="date">
+  <label for="aTitle">ชื่อกิจกรรม</label><input id="aTitle">
+  <label for="aWhat">สิ่งที่ทำ / เนื้อหากิจกรรม</label><textarea id="aWhat" rows="3"></textarea>
+  <label for="aPrep">สิ่งที่ต้องเตรียม</label><textarea id="aPrep" rows="2"></textarea>
+  <label for="aDress">การแต่งกาย</label><input id="aDress">
+  <label for="aNote">หมายเหตุอื่นๆ</label><input id="aNote">
+  <div class="err" id="aErr"></div>
+  <div class="row"><button class="go ghost" data-close>ยกเลิก</button><button class="go" id="aSave">บันทึก</button></div>
+</div></div>
+
+<div class="modal hide" id="mStu"><div class="box" style="max-width:720px">
+  <h3>จัดการรายชื่อนักศึกษา</h3>
+  <div class="row"><input id="sId" inputmode="numeric" maxlength="11" placeholder="รหัสนักศึกษา 11 หลัก"><input id="sName" placeholder="ชื่อ-นามสกุล"><select id="sCls"></select></div>
+  <div class="row"><button class="go" id="sSave">เพิ่ม</button><button class="go ghost" id="sClear">ล้างฟอร์ม</button></div>
+  <div class="err" id="sErr" role="status"></div>
+  <label for="sFile">นำเข้าจากไฟล์ Excel (.xlsx .xls .csv)</label><input id="sFile" type="file" accept=".xlsx,.xls,.csv">
+  <div class="empty" id="sPrev" style="white-space:pre-wrap;margin-top:6px"></div>
+  <button class="go hide" id="sFileGo">นำเข้า</button>
+  <button class="mini" id="sImpT">นำเข้าหลายรายชื่อ (วางข้อมูล)</button>
+  <div id="sImp" class="hide"><textarea id="sImpTx" rows="5" placeholder="หนึ่งคนต่อหนึ่งบรรทัด: รหัส,ชื่อ-นามสกุล,ชั้น&#10;เช่น 12345678901,สมชาย ใจดี,ปวช.1/1"></textarea><button class="go" id="sImpGo">นำเข้า</button></div>
+  <label for="sQ">ค้นหา</label><input id="sQ" placeholder="ค้นหาด้วยรหัส ชื่อ หรือชั้น">
+  <div id="sList"></div>
+  <button class="go ghost" data-close>ปิด</button>
+</div></div>
+
+<div class="modal hide" id="mPw"><div class="box">
+  <h3>เปลี่ยนรหัสผ่านครู / คณะกรรมการ</h3>
+  <label for="np">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+  <input id="np" type="password" autocomplete="new-password">
+  <label for="np2">ยืนยันรหัสผ่านใหม่</label>
+  <input id="np2" type="password" autocomplete="new-password">
+  <div class="err" id="cmsg" role="status"></div>
+  <div class="row"><button class="go ghost" data-close>ปิด</button><button class="go" id="save">บันทึก</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script>
+if(window.location.protocol === "file:"){
+  window.addEventListener("DOMContentLoaded", function(){
+    var b = document.createElement("div");
+    b.id = "fileProtocolWarning";
+    b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:999999;background:#c0392b;color:#fff;padding:14px 20px;font-size:14px;text-align:center;box-shadow:0 4px 15px rgba(0,0,0,0.3);line-height:1.6;";
+    b.innerHTML = "⚠️ <strong>คำเตือน:</strong> คุณกำลังเปิดไฟล์ผ่าน <code>file:///</code> โดยตรง ทำให้เบราว์เซอร์ไม่อนุญาตให้เชื่อมต่อฐานข้อมูล MySQL (XAMPP)<br>กรุณาเปิดใช้งานผ่าน <a href='http://localhost/project/' style='color:#fff;text-decoration:underline;font-weight:700;'>http://localhost/project/</a> เพื่อให้ข้อมูลอัปเดตลงฐานข้อมูลแบบเรียลไทม์";
+    document.body.prepend(b);
+  });
+}
+
+var ROLES={admin:"คณะครู / อาจารย์ และกรรมการนักเรียน",user:"นักเรียน / นักศึกษา"};
+var DEFAULT_ADMIN_PW="admin@2569";
+var LEVELS=["ปวช.1","ปวช.2","ปวช.3","ปวส.1","ปวส.2"];
+var role="user",classes=[],act={},actType="club";
+function passPct(fl){return fl?100:80}
+var FLAG_OLD="กิจกรรมการเข้าแถวหน้าเสาธง";
+function actName(a){return (!a||a===TYPES.flag||a===FLAG_OLD)?"":a}
+function actLabel(t,a){if(t!=="flag")return a||"";var n=actName(a);return n?TYPES.flag+" ("+n+")":TYPES.flag}
+var TYPES={club:"กิจกรรมชมรม",flag:"กิจกรรมหลัก"};
+var $=function(id){return document.getElementById(id)};
+
+var DEFAULT_STU = [];
+
+function sha(t){
+  return crypto.subtle.digest("SHA-256",new TextEncoder().encode("att-web:"+t)).then(function(b){
+    return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("");
+  });
+}
+
+// เชื่อมต่อฐานข้อมูล MySQL แบบเรียลไทม์ผ่าน api.php
+async function getDoc(p){
+  var res = await fetch("api.php?action=get_doc&path=" + encodeURIComponent(p), {cache: "no-store"});
+  if(!res.ok) throw new Error("HTTP " + res.status);
+  var data = await res.json();
+  if(data && data.error) throw new Error(data.error);
+  return (data && typeof data === "object") ? data : {};
+}
+
+async function setDoc(p,d){
+  var res = await fetch("api.php?action=set_doc", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({path: p, data: d})
+  });
+  var data = await res.json();
+  if(!res.ok || !data.ok) throw new Error((data && data.error) || ("HTTP " + res.status));
+  return true;
+}
+
+async function getAdminHash(){
+  var d=await getDoc("config/auth");
+  return d.adminHash||sha(DEFAULT_ADMIN_PW);
+}
+
+function getLocalStu(){
+  return Array.isArray(stu) ? stu : [];
+}
+
+function setLocalStu(list){
+  if(Array.isArray(list)) stu = list;
+}
+
+async function studentOk(id){
+  if(!/^\d{11}$/.test(id))return false;
+  var res = await fetch("api.php?action=check_student&id=" + encodeURIComponent(id), {cache: "no-store"});
+  if(!res.ok)return false;
+  var data = await res.json();
+  return !!(data && data.ok);
+}
+
+async function getName(id){
+  var res = await fetch("api.php?action=check_student&id=" + encodeURIComponent(id), {cache: "no-store"});
+  if(!res.ok)return "";
+  var data = await res.json();
+  return (data && data.name) ? data.name : "";
+}
+
+function toast(t){var e=document.createElement("div");e.id="toast";e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2400)}
+
+function setRole(r){
+  role=r;
+  $("tab-user").setAttribute("aria-selected",r==="user");
+  $("tab-admin").setAttribute("aria-selected",r==="admin");
+  var a=r==="admin";
+  $("lbl").textContent=a?"รหัสผ่านครู อาจารย์":"รหัสนักศึกษา";
+  $("pw").type="password";
+  if(a)$("pw").removeAttribute("maxlength");else $("pw").maxLength=11;
+  $("eye").textContent="แสดง";
+  $("pw").placeholder=a?"กรอกรหัสผ่าน":"กรอกรหัสนักศึกษา";
+  $("err").textContent="";$("pw").value="";
+}
+
+function enter(r){
+  role=r;document.body.dataset.role=r;
+  document.body.classList.add("home");
+  $("homeTop").appendChild($("profBox"));
+  $("loginView").classList.add("hide");
+  $("homeView").classList.remove("hide");
+  $("classView").classList.add("hide");
+  $("profView").classList.add("hide");
+  var nm="",sid="";try{nm=sessionStorage.getItem("sname")||"";sid=sessionStorage.getItem("sid")||""}catch(e){}
+  if(r==="admin")nm="คณะครู / อาจารย์ และกรรมการนักเรียน";
+  $("uname").textContent=nm;
+  $("avatar").textContent=r==="admin"?"A":(nm&&!/^\d+$/.test(nm)?nm.charAt(0):"U");
+  $("menuRole").textContent="สถานะ: "+ROLES[r];
+  if(r==="user"&&sid){
+    fetch("api.php?action=check_student&id="+encodeURIComponent(sid),{cache:"no-store"})
+      .then(function(res){return res.ok?res.json():null})
+      .then(function(st){
+        if(st&&st.ok&&st.name){
+          try{sessionStorage.setItem("sname",st.name);sessionStorage.setItem("scls",st.cls||"")}catch(e){}
+          if(role==="user"){$("uname").textContent=st.name;$("avatar").textContent=st.name.charAt(0);homeAv()}
+        }
+      }).catch(function(){});
+  }
+  homeAv();
+  loadHome();
+}
+
+function leave(){
+  try{sessionStorage.removeItem("role");sessionStorage.removeItem("sname");sessionStorage.removeItem("sid");sessionStorage.removeItem("scls")}catch(e){}
+  fetch("api.php?action=logout", {method: "POST"}).catch(function(){});
+  delete document.body.dataset.role;document.body.classList.remove("home");
+  $("homeView").classList.add("hide");$("classView").classList.add("hide");$("profView").classList.add("hide");$("menu").classList.add("hide");$("loginView").classList.remove("hide");setRole(role);
+}
+
+async function login(){
+  var v=$("pw").value.trim(),ok=false,nm="",scls="",errMsg="";
+  if(role==="user" && !/^\d{11}$/.test(v)){
+    $("err").textContent="รหัสนักศึกษาต้องเป็นตัวเลข 11 หลักเท่านั้น";
+    return;
+  }
+  $("go").disabled=true;
+  try{
+    var payload = role==="admin" ? {role:"admin", password:v} : {role:"user", student_id:v};
+    var res = await fetch("api.php?action=login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    var data = await res.json();
+    if(res.ok && data && data.ok){
+      ok = true;
+      if(role==="user" && data.student){
+        nm = data.student.name || "";
+        scls = data.student.cls || "";
+      }else if(role==="admin"){
+        nm = data.name || "";
+      }
+    }else if(data && data.error){
+      errMsg = data.error;
+    }
+  }catch(e){
+    errMsg = "ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาเปิดผ่านเซิร์ฟเวอร์ (เช่น http://localhost/project/)";
+  }
+  $("go").disabled=false;
+  if(ok){
+    try{sessionStorage.setItem("role",role);sessionStorage.setItem("sname",nm||(role==="user"?v:""));sessionStorage.setItem("sid",role==="user"?v:"");sessionStorage.setItem("scls",scls)}catch(e){}
+    enter(role);
+  }
+  else $("err").textContent=errMsg||(role==="admin"?"รหัสผ่านไม่ถูกต้อง":(/^\d{11}$/.test(v)?"ไม่พบรหัสนักศึกษานี้ในระบบ":"รหัสนักศึกษาต้องเป็นตัวเลข 11 หลักเท่านั้น"));
+}
+
+async function saveNew(){
+  var p=$("np").value,m=$("cmsg");
+  if(p.length<6){m.textContent="รหัสผ่านต้องยาวอย่างน้อย 6 ตัวอักษร";return}
+  if(p!==$("np2").value){m.textContent="รหัสผ่านทั้งสองช่องไม่ตรงกัน";return}
+  try{
+    var res = await fetch("api.php?action=change_password", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({password: p})
+    });
+    var data = await res.json();
+    if(!res.ok || !data.ok) throw new Error((data && data.error) || "บันทึกไม่สำเร็จ");
+    m.textContent="เปลี่ยนรหัสผ่านเรียบร้อยแล้ว";
+    $("np").value=$("np2").value="";
+  }catch(e){m.textContent="บันทึกไม่ได้: " + (e.message || "เกิดข้อผิดพลาด")}
+}
+
+/* ---------- หน้า Home ---------- */
+async function setType(t){
+  actType=t;
+  $("tClub").setAttribute("aria-pressed",t==="club");$("tFlag").setAttribute("aria-pressed",t==="flag");
+  $("secAct").classList.toggle("hide",t==="flag");
+  $("hAct").textContent="กิจกรรมครั้งถัดไป";
+  act=await getDoc("home/activity-"+t);
+  if(t==="club"&&!Object.keys(act).length)act=await getDoc("home/activity");
+  if(actType===t)renderAct();
+}
+
+async function loadHome(){
+  classes=(await getDoc("home/classes")).list||["ปวช.1/1","ปวช.1/2","ปวช.2/1","ปวช.3/1","ปวส.1/1","ปวส.2/1"];
+  renderClasses();await setType(actType);
+}
+
+function shortLbl(c){return c.replace("ปวช.","ช.").replace("ปวส.","ส.")}
+function capLbl(c){var m=c.match(/^(ปวช\.|ปวส\.)(\d+)\//);return m?"ระดับชั้น "+m[1]+" "+m[2]:""}
+
+function renderClasses(){
+  var g=$("grid");g.textContent="";
+  var pl=document.createElement("button");pl.className="sq plus adm";pl.textContent="+";pl.setAttribute("aria-label","เพิ่มระดับชั้น");
+  pl.onclick=function(){openClass(-1)};
+  g.appendChild(pl);
+  var last="";
+  classes.forEach(function(c,i){
+    var grp=c.indexOf("ปวส")===0?"ปวส.":"ปวช.";
+    if(grp!==last){last=grp;var h=document.createElement("div");h.className="grp";h.textContent="ระดับชั้น "+grp;g.appendChild(h)}
+    var b=document.createElement("button");b.className="sq";b.textContent=shortLbl(c);
+    b.onclick=function(){openCV(c)};
+    var x=document.createElement("span");x.className="x adm";x.textContent="•••";
+    x.onclick=function(e){e.stopPropagation();openClass(i)};
+    b.appendChild(x);
+    var cell=document.createElement("div");cell.className="cell";cell.appendChild(b);
+    var cp=document.createElement("div");cp.className="cap";cp.textContent=capLbl(c);cell.appendChild(cp);g.appendChild(cell);
+  });
+  if(!classes.length&&role!=="admin"){var e=document.createElement("div");e.className="empty";e.textContent="ยังไม่มีระดับชั้น";g.appendChild(e)}
+}
+
+function fmtDate(v){if(!v)return "-";var d=new Date(v+"T00:00:00");return isNaN(d)?v:d.toLocaleDateString("th-TH",{day:"numeric",month:"long",year:"numeric"})}
+
+function renderAct(){
+  var p=$("poster");p.textContent="";
+  if(act.img){var im=document.createElement("img");im.src=act.img;im.alt=act.title||"โปสเตอร์กิจกรรม";p.appendChild(im)}
+  else p.textContent="ยังไม่มีโปสเตอร์";
+  
+  var f=$("info");f.textContent="";
+  
+  // หัวกระดาษโน้ต พร้อมปุ่มปิด ✕
+  var nh = document.createElement("div");
+  nh.className = "note-header";
+  nh.innerHTML = "<span>รายละเอียดกิจกรรม</span><button type='button' class='note-close' title='ปิดโน้ต'>✕</button>";
+  f.appendChild(nh);
+
+  var clsBtn = nh.querySelector(".note-close");
+  if(clsBtn){
+    clsBtn.onclick = function(e){
+      e.stopPropagation();
+      var ab = document.querySelector(".act");
+      if(ab) ab.classList.remove("open");
+    };
+  }
+
+  var hasData = false;
+  [["ชื่อกิจกรรม","title"],["วันที่จัด","date"],["สิ่งที่ทำ","what"],["สิ่งที่ต้องเตรียม","prep"],["การแต่งกาย","dress"],["หมายเหตุ","note"]].forEach(function(r){
+    var val = r[1]==="date"?fmtDate(act.date):(act[r[1]]||"");
+    if(val && val!=="-"){
+      hasData = true;
+      var b=document.createElement("b");b.textContent=r[0];
+      var s=document.createElement("span");s.textContent=val;
+      f.appendChild(b);f.appendChild(s);
+    }
+  });
+
+  if(!hasData){
+    var em = document.createElement("div");
+    em.className = "empty";
+    em.style.cssText = "font-size:0.72rem;margin-top:8px;text-align:center";
+    em.textContent = "ยังไม่มีข้อความโน้ต";
+    f.appendChild(em);
+  }
+}
+
+function readImg(file){return new Promise(function(res,rej){
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){
+    var c=document.createElement("canvas");c.width=1024;c.height=576;
+    var k=Math.max(1024/im.width,576/im.height),w=im.width*k,h=im.height*k;
+    c.getContext("2d").drawImage(im,(1024-w)/2,(576-h)/2,w,h);
+    res(c.toDataURL("image/jpeg",.72))};im.onerror=rej;im.src=fr.result};
+  fr.onerror=rej;fr.readAsDataURL(file)})}
+
+async function saveAct(){
+  var d={date:$("aDate").value,title:$("aTitle").value.trim(),what:$("aWhat").value.trim(),prep:$("aPrep").value.trim(),dress:$("aDress").value.trim(),note:$("aNote").value.trim(),img:act.img||""};
+  try{
+    var f=$("aImg").files[0];if(f)d.img=await readImg(f);
+    await setDoc("home/activity-"+actType,d);act=d;renderAct();$("mAct").classList.add("hide");
+  }catch(e){$("aErr").textContent="บันทึกไม่ได้: ไฟล์รูปไม่ถูกต้อง หรือเกิดข้อผิดพลาด"}
+}
+
+// ==============================================================
+// การจัดการระดับชั้น (พร้อมย้ายนักเรียนตามอัตโนมัติ)
+// ==============================================================
+var editCls="",delArmed=false;
+async function openClass(i){
+  editCls=i>=0?classes[i]:"";
+  $("cTitle").textContent=i>=0?"แก้ไขระดับชั้น ("+editCls+")":"เพิ่มระดับชั้น";
+  $("cDel").classList.toggle("hide",i<0);delArmed=false;$("cDel").textContent="ลบ";$("cErr").textContent="";
+  
+  var note = $("cMoveNote");
+  if(i>=0){
+    note.textContent = "กำลังตรวจสอบจำนวนนักศึกษา...";
+  }else{
+    note.textContent = "";
+  }
+
+  var m=editCls.match(/^(ปวช\.|ปวส\.)(\d+)\/(\d+)$/);
+  $("cType").value=m?m[1]:"ปวช.";fillYears();$("cYear").value=m?m[2]:"1";$("cRoom").value=m?m[3]:"1";
+  $("mClass").classList.remove("hide");
+
+  if(i>=0){
+    try{
+      var res = await fetch("api.php?action=get_students&cls=" + encodeURIComponent(editCls), {cache: "no-store"});
+      if(res.ok){
+        var list = await res.json();
+        var currentStu = Array.isArray(list) ? list.length : 0;
+        note.textContent = "💡 หากแก้ไขระดับชั้นนี้ นักเรียนทั้งหมด ("+currentStu+" คน) จะถูกย้ายไปชั้นใหม่โดยอัตโนมัติ";
+      }
+    }catch(e){note.textContent = "";}
+  }
+}
+
+async function delClass(){
+  if(!delArmed){delArmed=true;$("cDel").textContent="ยืนยันลบ";$("cErr").textContent="กดยืนยันลบอีกครั้งเพื่อลบ "+editCls;return}
+  var old=classes.slice(),next=classes.filter(function(k){return k!==editCls});
+  try{await setDoc("home/classes",{list:next});classes=next;renderClasses();$("mClass").classList.add("hide");toast("ลบระดับชั้น "+editCls+" เรียบร้อย")}
+  catch(e){classes=old;$("cErr").textContent="ลบไม่ได้: เกิดข้อผิดพลาด"}
+}
+
+async function saveClass(){
+  var r=parseInt($("cRoom").value,10);
+  if(!(r>0)){$("cErr").textContent="กรอกเลขห้องให้ถูกต้อง";return}
+  var n=$("cType").value+$("cYear").value+"/"+r;
+  if(classes.indexOf(n)>=0&&n!==editCls){$("cErr").textContent="มีระดับชั้นนี้อยู่แล้ว";return}
+  var next=classes.filter(function(k){return k!==editCls}).concat(n).sort(function(a,b){return a.localeCompare(b,"th",{numeric:true})});
+  
+  try{
+    await setDoc("home/classes",{list:next});
+    classes=next;
+    renderClasses();
+
+    if(editCls && editCls !== n){
+      var movedCount = 0;
+      var res = await fetch("api.php?action=rename_class", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({old_cls: editCls, new_cls: n})
+      });
+      var data = await res.json();
+      if(!res.ok || !data.ok) throw new Error((data && data.error) || "ย้ายชั้นเรียนไม่สำเร็จ");
+      movedCount = data.moved || 0;
+      if(Array.isArray(stu)){
+        stu.forEach(function(s){if(s.cls === editCls) s.cls = n;});
+      }
+      toast("อัปเดตชั้นเรียนและย้ายนักเรียน ("+movedCount+" คน) ไปยัง "+n+" แล้ว");
+    } else {
+      toast("บันทึกระดับชั้นเรียบร้อยแล้ว");
+    }
+
+    $("mClass").classList.add("hide");
+  }catch(e){$("cErr").textContent="บันทึกไม่ได้: " + (e.message || "เกิดข้อผิดพลาด")}
+}
+
+// ==============================================================
+// ระบบเลื่อนระดับชั้นประจำปีการศึกษา (Year-End Promotion)
+// ==============================================================
+function getNextClass(c){
+  var m=c.match(/^(ปวช|ปวส)\.?(\d+)\/(\d+)$/);
+  if(!m) return "จบการศึกษา";
+  var type = m[1];
+  var yr   = parseInt(m[2], 10);
+  var room = m[3];
+  
+  if(type === "ปวช"){
+    if(yr < 3) return "ปวช." + (yr + 1) + "/" + room;
+    return "จบการศึกษา (สำเร็จ ปวช.)";
+  }else if(type === "ปวส"){
+    if(yr < 2) return "ปวส." + (yr + 1) + "/" + room;
+    return "จบการศึกษา (สำเร็จ ปวส.)";
+  }
+  return "จบการศึกษา";
+}
+
+async function openPromoteModal(){
+  $("menu").classList.add("hide");
+  var tbody = $("promoList");
+  tbody.textContent = "";
+  $("pErr").textContent = "กำลังโหลดข้อมูลนักศึกษา...";
+  $("mPromote").classList.remove("hide");
+
+  var allStu = [];
+  try{
+    var res = await fetch("api.php?action=get_students", {cache: "no-store"});
+    if(res.ok){
+      var data = await res.json();
+      if(Array.isArray(data)){
+        allStu = data;
+        setLocalStu(data);
+      }
+    }
+    $("pErr").textContent = "";
+  }catch(e){
+    $("pErr").textContent = "โหลดข้อมูลนักศึกษาจากฐานข้อมูลไม่สำเร็จ";
+  }
+
+  var counts = {};
+  allStu.forEach(function(s){ counts[s.cls] = (counts[s.cls]||0) + 1; });
+
+  classes.forEach(function(c){
+    var next = getNextClass(c);
+    var cnt  = counts[c] || 0;
+
+    var tr = tbody.insertRow();
+    tr.insertCell().innerHTML = "<strong>" + c + "</strong>";
+    var tdCnt = tr.insertCell();
+    tdCnt.style.textAlign = "center";
+    tdCnt.textContent = cnt + " คน";
+    
+    var tdArrow = tr.insertCell();
+    tdArrow.innerHTML = "<span style='color:var(--strong);font-weight:700;'>➔</span>";
+    
+    var tdNext = tr.insertCell();
+    var isGrad = next.indexOf("จบการศึกษา") >= 0;
+    tdNext.innerHTML = "<span class='pill' style='padding:4px 10px;font-size:0.85rem;" + (isGrad ? "color:var(--red);border-color:var(--red);" : "background:var(--tint);") + "'>" + next + "</span>";
+  });
+}
+$("openPromote").onclick = openPromoteModal;
+
+async function confirmPromotion(){
+  if(!confirm("⚠️ ยืนยันการเลื่อนระดับชั้นประจำปีการศึกษา?\n\nนักศึกษาในทุกระดับชั้นจะถูกเลื่อนชั้นขึ้น 1 ปี")) {
+    return;
+  }
+  
+  var b = $("pConfirm");
+  b.disabled = true;
+  $("pErr").textContent = "กำลังดำเนินการเลื่อนระดับชั้น...";
+
+  var mappings = [];
+  var mapObj = {};
+  var newClassesSet = {};
+
+  classes.forEach(function(c){
+    var next = getNextClass(c);
+    mappings.push({from: c, to: next});
+    mapObj[c] = next;
+    if(next.indexOf("จบการศึกษา") < 0) {
+      newClassesSet[next] = true;
+    }
+  });
+
+  try{
+    var res = await fetch("api.php?action=promote_students", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({mappings: mappings})
+    });
+    var data = await res.json();
+    if(!res.ok || !data.ok) throw new Error((data && data.error) || "เลื่อนระดับชั้นไม่สำเร็จ");
+
+    var promotedCount = data.promoted || 0;
+
+    if(Array.isArray(stu)){
+      stu.forEach(function(s){
+        if(mapObj[s.cls]) s.cls = mapObj[s.cls];
+      });
+    }
+
+    var nextClassList = Object.keys(newClassesSet).sort(function(a,b){return a.localeCompare(b,"th",{numeric:true})});
+    if(nextClassList.length > 0){
+      classes = nextClassList;
+      await setDoc("home/classes", {list: classes});
+      renderClasses();
+    }
+
+    b.disabled = false;
+    $("mPromote").classList.add("hide");
+    toast("เลื่อนระดับชั้นนักศึกษา " + promotedCount + " คนเรียบร้อยแล้ว");
+  }catch(e){
+    b.disabled = false;
+    $("pErr").textContent = "เกิดข้อผิดพลาด: " + (e.message || "ไม่สามารถบันทึกได้");
+  }
+}
+$("pConfirm").onclick = confirmPromotion;
+
+// ==============================================================
+// การจัดการรายชื่อนักศึกษา (เพิ่ม, แก้ไข, ลบ, นำเข้า)
+// ==============================================================
+var stu=[],editing="";
+function stuClear(){
+  editing="";
+  $("sId").value="";
+  $("sId").readOnly=false;
+  $("sName").value="";
+  $("sCls").value=classes[0]||"";
+  $("sSave").textContent="เพิ่ม";
+  $("sErr").textContent="";
+  $("sErr").className="err";
+}
+
+async function loadStu(){
+  try{
+    var res = await fetch("api.php?action=get_students", {cache: "no-store"});
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    var data = await res.json();
+    if(Array.isArray(data)){
+      stu = data;
+      setLocalStu(data);
+    }
+  }catch(e){
+    $("sErr").className = "err";
+    $("sErr").textContent = "โหลดข้อมูลนักศึกษาจากฐานข้อมูลไม่สำเร็จ";
+  }
+  renderStu();
+}
+
+function renderStu(){
+  var q=$("sQ").value.trim().toLowerCase(),l=$("sList");l.textContent="";
+  var rows=stu.filter(function(s){return !q||(s.id+" "+s.name+" "+s.cls).toLowerCase().indexOf(q)>=0});
+  var c=document.createElement("div");c.className="empty";c.textContent="ทั้งหมด "+stu.length+" คน"+(q?" · พบ "+rows.length+" คน":"");l.appendChild(c);
+  var w=document.createElement("div");w.style.overflowX="auto";var t=document.createElement("table");t.className="tb";
+  rows.forEach(function(s){
+    var tr=t.insertRow();[s.id,s.name,s.cls].forEach(function(v){tr.insertCell().textContent=v});
+    var td=tr.insertCell();td.style.whiteSpace="nowrap";
+    var e=document.createElement("button");e.className="mini";e.textContent="แก้ไข";
+    e.onclick=function(){
+      editing=s.id;
+      $("sId").value=s.id;
+      $("sId").readOnly=true;
+      $("sName").value=s.name;
+      $("sCls").value=s.cls;
+      $("sSave").textContent="บันทึกการแก้ไข";
+      $("sErr").textContent="";
+      $("sErr").className="err";
+    };
+    var d=document.createElement("button");d.className="mini del";d.textContent="ลบ";
+    d.onclick=function(){
+      if(d.dataset.arm!=="1"){
+        d.dataset.arm="1";
+        d.textContent="ยืนยันลบ";
+        return;
+      }
+      delStu(s);
+    };
+    td.appendChild(e);td.appendChild(d);
+  });
+  w.appendChild(t);l.appendChild(w);
+}
+
+async function saveStu(){
+  var id=$("sId").value.trim(), nm=$("sName").value.trim(), cls=$("sCls").value, e=$("sErr");
+  e.className = "err";
+  
+  if(!/^\d{11}$/.test(id)){
+    e.textContent="รหัสนักศึกษาต้องเป็นตัวเลข 11 หลักเท่านั้น";
+    return;
+  }
+  if(!nm){
+    e.textContent="กรุณากรอกชื่อ - นามสกุล";
+    return;
+  }
+  if(!editing && stu.some(function(s){return s.id===id})){
+    e.textContent="มีรหัสนักศึกษานี้อยู่ในระบบแล้ว";
+    return;
+  }
+
+  e.className = "";
+  e.textContent = "กำลังบันทึกลงฐานข้อมูล...";
+
+  try{
+    var res = await fetch("api.php?action=save_student", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id: id, name: nm, cls: cls})
+    });
+    var data = await res.json();
+    if(!res.ok || !data.ok){
+      e.className = "err";
+      e.textContent = (data && data.error) ? data.error : "บันทึกฐานข้อมูลล้มเหลว";
+      return;
+    }
+  }catch(err){
+    e.className = "err";
+    e.textContent = "เชื่อมต่อฐานข้อมูลไม่สำเร็จ: " + err.message;
+    return;
+  }
+
+  // ซิงค์ข้อมูลล่าสุดจากฐานข้อมูลทันที
+  await loadStu();
+
+  toast("บันทึกข้อมูลเรียบร้อยแล้ว (" + id + ")");
+  stuClear();
+  e.className = "ok-msg";
+  e.textContent = "✓ บันทึกข้อมูลลงฐานข้อมูลสำเร็จเรียบร้อย";
+  setTimeout(function(){ if(e.className==="ok-msg") e.textContent=""; }, 3000);
+}
+
+async function delStu(s){
+  try{
+    var res = await fetch("api.php?action=delete_student", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id: s.id})
+    });
+    var data = await res.json();
+    if(!res.ok || !data.ok){
+      toast("ลบข้อมูลไม่สำเร็จ: " + ((data && data.error) || ""));
+      return;
+    }
+    await loadStu();
+    toast("ลบข้อมูล " + s.name + " ออกจากฐานข้อมูลเรียบร้อยแล้ว");
+  }catch(e){
+    toast("เชื่อมต่อฐานข้อมูลล้มเหลว: " + e.message);
+  }
+}
+
+async function importStu(){
+  var ok=0, bad=0, lines=$("sImpTx").value.split(/\r?\n/), list=[];
+  for(var i=0;i<lines.length;i++){
+    var p=lines[i].split(/[,\t]/).map(function(x){return x.trim()});
+    if(!p[0]&&!p[1])continue;
+    if(!/^\d{11}$/.test(p[0])||!p[1]){bad++;continue}
+    list.push({id: p[0], name: p[1], cls: p[2]||""});
+  }
+  
+  var e = $("sErr");
+  if(list.length>0){
+    try{
+      var res = await fetch("api.php?action=batch_students", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({list: list})
+      });
+      var data = await res.json();
+      if(!res.ok || !data || !data.ok){
+        e.className = "err";
+        e.textContent = (data && data.error) ? data.error : "นำเข้าข้อมูลไม่สำเร็จ";
+        return;
+      }
+      ok = data.count || list.length;
+
+      var nc=[];list.forEach(function(s){if(s.cls&&classes.indexOf(s.cls)<0&&nc.indexOf(s.cls)<0)nc.push(s.cls)});
+      if(nc.length){
+        var nx=classes.concat(nc).sort(function(a,b){return a.localeCompare(b,"th",{numeric:true})});
+        await setDoc("home/classes",{list:nx});
+        classes=nx;
+        renderClasses();
+      }
+      await loadStu();
+    }catch(err){
+      e.className = "err";
+      e.textContent = "เชื่อมต่อฐานข้อมูลไม่สำเร็จ: " + err.message;
+      return;
+    }
+  }
+
+  e.className = ok ? "ok-msg" : "err";
+  e.textContent="นำเข้าสำเร็จ "+ok+" คน"+(bad?" · ข้าม "+bad+" บรรทัด (รูปแบบไม่ถูกต้อง)":"");
+  if(ok){$("sImpTx").value=""; toast("นำเข้าสำเร็จ "+ok+" คน");}
+}
+
+var pend=[];
+function normCls(s){var m=String(s).match(/(ปวช|ปวส)\.?\s*(\d)\s*[\/\-]\s*(\d+)/);return m?m[1]+"."+m[2]+"/"+m[3]:""}
+function parseRows(rows){
+  var skip=0,map={};
+  rows.forEach(function(r){
+    var cells=r.map(function(c){return String(c==null?"":c).trim()}).filter(Boolean);
+    if(!cells.length)return;
+    var id="",cls="",parts=[];
+    cells.forEach(function(c){
+      var dg=c.replace(/[\s-]/g,"");
+      if(!id&&/^\d{11}$/.test(dg)){id=dg;return}
+      var k=normCls(c);if(k&&!cls){cls=k;return}
+      if(/[ก-๙A-Za-z]/.test(c))parts.push(c);
+    });
+    if(!id||!parts.length){skip++;return}
+    map[id]={id:id,name:parts.join(" "),cls:cls};
+  });
+  return {list:Object.keys(map).map(function(k){return map[k]}),skip:skip};
+}
+
+$("sFile").onchange=async function(){
+  var f=this.files[0],p=$("sPrev");pend=[];$("sFileGo").classList.add("hide");p.textContent="";
+  if(!f)return;
+  try{
+    if(!window.XLSX)throw new Error("lib");
+    var wb=XLSX.read(await f.arrayBuffer(),{type:"array"});
+    var rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""});
+    var r=parseRows(rows);pend=r.list;
+    var ex=pend.filter(function(s){return stu.some(function(o){return o.id===s.id})}).length;
+    p.textContent="พบรายชื่อ "+pend.length+" คน (ใหม่ "+(pend.length-ex)+" · มีอยู่แล้ว จะอัปเดต "+ex+") · ข้าม "+r.skip+" แถว"+(pend.length?"\nตัวอย่าง: "+pend.slice(0,3).map(function(s){return s.id+" "+s.name+(s.cls?" "+s.cls:"")}).join(" | "):"");
+    if(pend.length){$("sFileGo").textContent="นำเข้า "+pend.length+" คน";$("sFileGo").classList.remove("hide")}
+  }catch(e){p.textContent="อ่านไฟล์ไม่ได้ ลองบันทึกเป็น .xlsx หรือ .csv แล้วลองใหม่"}
+};
+
+async function importFile(){
+  if(!pend.length)return;
+  $("sFileGo").disabled=true;
+  var e = $("sErr");
+
+  try{
+    var res = await fetch("api.php?action=batch_students", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({list: pend})
+    });
+    var data = await res.json();
+    if(!res.ok || !data || !data.ok){
+      throw new Error((data && data.error) || "นำเข้าข้อมูลลงฐานข้อมูลไม่สำเร็จ");
+    }
+
+    var nc=[];pend.forEach(function(s){if(s.cls&&classes.indexOf(s.cls)<0&&nc.indexOf(s.cls)<0)nc.push(s.cls)});
+    if(nc.length){
+      var nx=classes.concat(nc).sort(function(a,b){return a.localeCompare(b,"th",{numeric:true})});
+      await setDoc("home/classes",{list:nx});
+      classes=nx;
+      renderClasses();
+    }
+
+    await loadStu();
+
+    e.className = "ok-msg";
+    e.textContent="นำเข้าสำเร็จ "+pend.length+" คน"+(nc.length?" · เพิ่มระดับชั้นใหม่ "+nc.length+" ชั้น":"");
+    toast("นำเข้าสำเร็จ "+pend.length+" คน");
+    
+    pend=[];
+    $("sFileGo").classList.add("hide");
+    $("sPrev").textContent="";
+    $("sFile").value="";
+  }catch(err){
+    e.className = "err";
+    e.textContent = "นำเข้าไม่สำเร็จ: " + (err.message || "เกิดข้อผิดพลาด");
+  }finally{
+    $("sFileGo").disabled=false;
+  }
+}
+$("sFileGo").onclick=importFile;
+
+/* ==============================================================
+   Class View: ตรวจสอบและแสดงผลใบเช็คชื่อ
+   ============================================================== */
+var cv={cls:"",year:"",term:"1",edit:false,act:"",week:"",years:[],acts:[],weeks:[],papers:[],rows:[],i:-1,kind:""},cvArm=false;
+var ST=[["m","มา"],["l","สาย"],["k","ลากิจ"],["s","ลาป่วย"],["a","ขาด"]];
+function STs(){return actType==="flag"?[ST[0],ST[4]]:ST.filter(function(s){return s[0]!=="l"})}
+function clsKey(c){return clsKeyT(actType,c)}
+function mk(tag,txt){var e=document.createElement(tag);e.textContent=txt;return e}
+function P(){return cv.papers.slice().sort(function(a,b){return (a.w-b.w)||(a.d<b.d?-1:a.d>b.d?1:0)})}
+function sync(){var l=P();cv.i=-1;for(var k=0;k<l.length;k++)if(String(l[k].w)===String(cv.week)){cv.i=k;break}}
+function go(k){var l=P();if(k<0||k>=l.length)return;var d=k>cv.i?"flipN":"flipP";cv.edit=false;var old=$("cvPaper"),gh=null;
+  if(!isPaperFullView&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&old.offsetWidth){gh=old.cloneNode(true);gh.removeAttribute("id");gh.className="paper ghost";gh.style.cssText="left:"+old.offsetLeft+"px;top:"+old.offsetTop+"px;width:"+old.offsetWidth+"px;height:"+old.offsetHeight+"px";old.parentNode.insertBefore(gh,old);setTimeout(function(){if(gh.parentNode)gh.parentNode.removeChild(gh)},680)}
+  cv.week=String(l[k].w);cv.i=k;cv.act=l[k].a;renderCV();var e=$("cvPaper");e.classList.remove("flipN","flipP");void e.offsetWidth;e.classList.add(d)}
+
+function fillSel(id,items,cur,addLbl){
+  var s=$(id);s.textContent="";
+  if(role==="admin"){var o=mk("option",addLbl);o.value="__add";s.appendChild(o)}
+  items.forEach(function(x){var o=mk("option",id==="cvAct"&&actType==="flag"?(actName(x)||x):x);o.value=x;s.appendChild(o)});
+  s.value=cur||"";
+}
+
+async function openCV(c){
+  cv.cls=c;cv.rows=[];
+  $("menu").classList.add("hide");
+  $("homeView").classList.add("hide");
+  $("profView").classList.add("hide");
+  $("classView").classList.remove("hide");
+  $("cvMsg").textContent="กำลังโหลด...";$("cvQ").value="";
+
+  try{
+    var res = await fetch("api.php?action=get_students&cls=" + encodeURIComponent(c), {cache: "no-store"});
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    var data = await res.json();
+    if(Array.isArray(data)){
+      cv.rows = data.sort(function(a,b){return a.id.localeCompare(b.id)});
+    }
+    var y=await getDoc("home/years");
+    cv.years=y.list&&y.list.length?y.list:[String(new Date().getFullYear()+543)];
+    cv.year=cv.years[0];await loadYear();
+  }catch(e){
+    $("cvMsg").textContent="โหลดข้อมูลไม่สำเร็จ: " + (e.message || "เกิดข้อผิดพลาด");
+    renderCV();
+  }
+}
+
+function tk(){return cv.year+"-"+cv.term}
+
+function loadYear(){
+  cv.key="att/"+clsKey(cv.cls)+"_"+tk();
+  return getDoc("home/acts-"+actType+"-"+tk()).then(function(d){
+    cv.acts=actType==="flag"?[TYPES.flag].concat((d.list||[]).filter(function(x){return actName(x)})):(d.list||[]);
+    return getDoc("home/weeks-"+tk());
+  }).then(function(w){
+    cv.weeks=w.list||[];
+    return getDoc(cv.key);
+  }).then(function(att){
+    cv.papers=att.papers||[];
+    if(actType==="flag")cv.papers.forEach(function(p){p.a=actName(p.a)||TYPES.flag});
+    cv.edit=false;pickWeek();var lp=P()[cv.i];cv.act=lp?lp.a:(cv.acts[0]||"");
+    $("cvDate").value=new Date().toISOString().slice(0,10);$("cvMsg").textContent="";renderCV();
+  }).catch(function(e){
+    $("cvMsg").textContent="โหลดข้อมูลไม่สำเร็จ: " + ((e&&e.message)||"เกิดข้อผิดพลาด");
+  });
+}
+
+function pickWeek(){var l=P();cv.week=l.length?String(l[l.length-1].w):"";sync()}
+function nextWeek(){return Math.max.apply(null,[0].concat(P().map(function(x){return x.w})))+1}
+function newPaperWeek(){var used=P().map(function(x){return Number(x.w)}),cw=Number(cv.week);return (cw>0&&used.indexOf(cw)<0)?cw:nextWeek()}
+
+var cvSaveTimer=null,cvSaveInFlight=false,cvNeedsResave=false;
+async function flushAutoSaveCV(silent){
+  if(cvSaveTimer){clearTimeout(cvSaveTimer);cvSaveTimer=null}
+  if(!cv.key)return;
+  if(cvSaveInFlight){cvNeedsResave=true;return}
+  cvSaveInFlight=true;
+  try{
+    do{
+      cvNeedsResave=false;
+      if(!silent)$("cvMsg").textContent="กำลังซิงค์ลงฐานข้อมูล...";
+      await setDoc(cv.key,{papers:cv.papers});
+    }while(cvNeedsResave);
+    if(!silent)$("cvMsg").textContent="✓ อัปเดตลงฐานข้อมูลแบบเรียลไทม์แล้ว";
+  }catch(e){
+    $("cvMsg").textContent="บันทึกไม่ได้: เกิดข้อผิดพลาด ("+(e&&e.message?e.message:e)+")";
+  }finally{
+    cvSaveInFlight=false;
+  }
+}
+function queueAutoSaveCV(immediate){
+  if(cvSaveTimer){clearTimeout(cvSaveTimer);cvSaveTimer=null}
+  if(immediate){flushAutoSaveCV(false);return}
+  $("cvMsg").textContent="กำลังซิงค์ลงฐานข้อมูล...";
+  cvSaveTimer=setTimeout(function(){flushAutoSaveCV(false)},350);
+}
+
+function renderHead(){
+  fillSel("cvYear",cv.years,cv.year,"+ เพิ่มปีการศึกษา");
+  fillSel("cvAct",cv.acts,cv.act,"+ เพิ่มกิจกรรมใหม่");
+  fillSel("cvWeek",cv.weeks.map(String),cv.week,"+ เพิ่มสัปดาห์");
+  $("cvCls").textContent=cv.cls;$("cvTerm").value=cv.term;$("cvAct").disabled=false;
+}
+
+function askAdd(kind){
+  cv.kind=kind;var i=$("cvAddIn");
+  $("cvAddLbl").textContent={year:"ปีการศึกษาใหม่",act:"ชื่อกิจกรรมใหม่",week:"สัปดาห์ที่"}[kind];
+  i.type=kind==="act"?"text":"number";
+  i.value=kind==="week"?(Math.max.apply(null,[0].concat(cv.weeks.map(Number)))+1):"";
+  var ln=$({year:"lnYear",act:"lnAct",week:"lnWeek"}[kind]);ln.parentNode.insertBefore($("cvAddBox"),ln.nextSibling);
+  $("cvAddBox").classList.remove("hide");renderHead();i.focus();
+}
+
+async function addOk(){
+  var k=cv.kind,v=$("cvAddIn").value.trim(),m=$("cvMsg");
+  if(!v)return;
+  if(k==="year"&&!/^\d{4}$/.test(v)){m.textContent="กรอกปีการศึกษา 4 หลัก เช่น 2569";return}
+  if(k==="week"&&!(parseInt(v,10)>0)){m.textContent="กรอกเลขสัปดาห์ให้ถูกต้อง";return}
+  if(k==="week")v=String(parseInt(v,10));
+  var list=k==="year"?cv.years:k==="act"?cv.acts:cv.weeks.map(String);
+  if(list.indexOf(v)>=0){m.textContent="มีรายการนี้อยู่แล้ว";return}
+  var old=list.slice();if(k==="act"&&actType==="flag"){list.splice(1,0,v)}else list.unshift(v);
+  try{
+    if(k==="year"){await setDoc("home/years",{list:list});cv.years=list;cv.year=v;$("cvAddBox").classList.add("hide");m.textContent="";await loadYear();return}
+    if(k==="act"){await setDoc("home/acts-"+actType+"-"+tk(),{list:actType==="flag"?list.filter(function(x){return x!==TYPES.flag}):list});cv.acts=list;cv.act=v}
+    if(k==="week"){await setDoc("home/weeks-"+tk(),{list:list});cv.weeks=list;cv.week=v;sync()}
+    $("cvAddBox").classList.add("hide");m.textContent="";renderCV();
+  }catch(e){m.textContent="เพิ่มไม่ได้: เกิดข้อผิดพลาด"}
+}
+
+function sideRender(p,cnt){
+  var sd=$("cvSide");sd.textContent="";
+  var rows=[["ชื่อกิจกรรม",actLabel(actType,(p?p.a:cv.act))||"-"]];
+  if(p){
+    var wv=String(p.w),dv=fmtDate(p.d);
+    if(role==="admin"&&cv.edit){
+      var ws=document.createElement("input");ws.type="number";ws.min="1";ws.value=wv;ws.style.width="100%";
+      ws.onchange=function(){var n=Number(ws.value);if(!n||n<1){ws.value=p.w;return}p.w=n;cv.week=String(n);cv.i=P().indexOf(p);renderCV();queueAutoSaveCV(true)};
+      var di=document.createElement("input");di.type="date";di.value=p.d;di.style.width="100%";
+      di.onchange=function(){if(!di.value)return;p.d=di.value;cv.i=P().indexOf(p);renderCV();queueAutoSaveCV(true)};
+      wv=ws;dv=di;
+    }
+    rows.push(["ครั้งที่",String(cv.i+1)],["สัปดาห์ที่",wv],["วันที่",dv]);
+  }
+  else if(cv.week)rows.push(["สัปดาห์ที่",cv.week]);
+  rows.forEach(function(r){var d=document.createElement("div");d.style.marginBottom="10px";d.appendChild(mk("small",r[0]));d.appendChild(typeof r[1]==="string"?document.createTextNode(r[1]):r[1]);sd.appendChild(d)});
+  if(cnt){var d=document.createElement("div");d.appendChild(mk("small","สรุปผลครั้งนี้"));STs().forEach(function(s){var e=document.createElement("div");e.style.fontWeight="400";e.textContent=s[1]+" "+cnt[s[0]]+" คน";d.appendChild(e)});sd.appendChild(d)}
+}
+
+// สลับโหมดเต็มหน้าจอของใบกระดาษเช็คชื่อ
+var isPaperFullView = false;
+function togglePaperFullView(){
+  isPaperFullView = !isPaperFullView;
+  var pe = $("cvPaper");
+  pe.classList.toggle("fullview", isPaperFullView);
+  renderCV();
+}
+
+function renderCV(){
+  renderHead();
+  var l=P(),p=l[cv.i],adm=role==="admin",q=$("cvQ").value.trim().toLowerCase(),pe=$("cvPaper"),w=Number(cv.week);
+  var sl=0,sy=window.pageYOffset,ow=pe.querySelector(".tb-wrap");if(ow)sl=ow.scrollLeft;
+  pe.textContent="";pe.className="paper"+(l.length>2?" s2":l.length>1?" s1":"")+(adm&&cv.edit?" editing":"")+(isPaperFullView?" fullview":"");
+  sideRender(null,null);
+  $("cvTot").textContent=l.length;$("cvGo").value=cv.i>=0?cv.i+1:"";
+  $("cvPageInd").textContent = l.length ? "ครั้งที่ " + (cv.i>=0?cv.i+1:1) + " / " + l.length : "";
+
+  var hasPrev = (cv.i>0||(cv.i<0&&l.some(function(x){return x.w<w})));
+  var hasNext = ((cv.i>=0&&cv.i<l.length-1)||(cv.i<0&&l.some(function(x){return x.w>w})));
+  $("cvPrev").disabled=!hasPrev;
+  $("cvNext").disabled=!hasNext;
+
+  $("cvSave").classList.toggle("hide",!p);$("cvEdit").classList.toggle("hide",!p);$("cvEdit").disabled=!!cv.edit;$("cvSave").disabled=!cv.edit;$("cvDel").classList.toggle("hide",!p);
+  $("cvAdd").textContent="+ สร้างกระดาษครั้งใหม่ (สัปดาห์ที่ "+newPaperWeek()+")";$("cvAdd").disabled=!cv.act;
+  if(!cv.act){pe.textContent=adm?"เลือกหรือเพิ่มกิจกรรมด้านบนก่อน":"ยังไม่มีข้อมูลการเช็คชื่อ";return}
+  if(!p){pe.textContent=adm?"ยังไม่มีกระดาษเช็คชื่อ กดสร้างกระดาษครั้งใหม่ได้เลย":"ยังไม่มีข้อมูลการเช็คชื่อ";return}
+
+  var pt = document.createElement("div");pt.className="paper-tools";
+  var ph=document.createElement("div");ph.className="ph";ph.style.margin="0";
+  ["ระดับชั้น "+cv.cls,"กิจกรรมครั้งที่ "+(cv.i+1)+(actType==="flag"?(actName(p.a)?" · "+actLabel("flag",p.a):""):" · "+p.a),"สัปดาห์ที่ "+p.w,"วันที่ "+fmtDate(p.d)].forEach(function(x){ph.appendChild(mk("span",x))});
+  pt.appendChild(ph);
+  var fsx=null;if(isPaperFullView){var fs=document.createElement("input");fs.className="fq";fs.placeholder="ค้นหาด้วยรหัสหรือชื่อ";fs.value=$("cvQ").value;fs.oninput=function(){$("cvQ").value=fs.value;var ps=fs.selectionStart;renderCV();var n=$("cvPaper").querySelector(".fq");if(n){n.focus();n.setSelectionRange(ps,ps)}};fsx=fs}
+
+  var bz = document.createElement("button");bz.type="button";bz.className="btn-zoom";
+  bz.innerHTML = isPaperFullView ? "✕ ปิดมุมมองเต็มจอ" : "🔍 มุมมองเต็มจอ";
+  bz.onclick = togglePaperFullView;
+  var rg=document.createElement("div");rg.className="ptr";if(fsx)rg.appendChild(fsx);rg.appendChild(bz);pt.appendChild(rg);
+  pe.appendChild(pt);
+
+  
+  var wr=document.createElement("div");wr.className="tb-wrap";
+  var t=document.createElement("table");t.className="tb";
+  var hr=t.insertRow();
+  ["รหัสนักศึกษา","ชื่อ-นามสกุล"].forEach(function(x){hr.appendChild(mk("th",x))});
+  STs().forEach(function(s){
+    var th=mk("th",s[1]);th.style.textAlign="center";
+    if(adm&&cv.edit){th.style.cursor="pointer";th.title="กดเพื่อเลือกทั้งชั้น";th.onclick=function(){cv.rows.forEach(function(r){p.m[r.id]=s[0]});renderCV();queueAutoSaveCV(true)}}
+    hr.appendChild(th);
+  });
+  hr.appendChild(mk("th","หมายเหตุ"));
+  
+  var cnt={m:0,l:0,k:0,s:0,a:0};
+  cv.rows.forEach(function(r){
+    var v=p.m[r.id]||"m";if(actType==="flag"&&v!=="m")v="a";if(actType!=="flag"&&v==="l")v="m";cnt[v]++;
+    if(q&&(r.id+" "+r.name).toLowerCase().indexOf(q)<0)return;
+    var tr=t.insertRow();
+    tr.insertCell().textContent=r.id;
+    var nc=tr.insertCell();nc.textContent=r.name;
+    nc.className="tap";nc.style.cursor="pointer";nc.title="ดูหน้าโปรไฟล์และสรุปผล";nc.style.textDecoration="underline";nc.style.textDecorationColor="var(--accent-d)";
+    nc.onclick=function(){openDedicatedProfile(r.id, r.name, cv.cls)};
+
+    STs().forEach(function(s){
+      var td=tr.insertCell();td.style.textAlign="center";
+      var dt=document.createElement("span");dt.className="dot"+(v===s[0]?" on":"")+(s[0]==="a"?" a":"");td.appendChild(dt);
+      if(adm&&cv.edit){td.style.cursor="pointer";td.className="tap";td.onclick=function(){p.m[r.id]=s[0];renderCV();queueAutoSaveCV(true)}}
+    });
+    var nt=tr.insertCell();
+    if(adm&&cv.edit){
+      var i=document.createElement("input");i.value=(p.n||{})[r.id]||"";i.oninput=function(){p.n=p.n||{};p.n[r.id]=i.value;queueAutoSaveCV(false)};i.onblur=function(){if(cvSaveTimer)flushAutoSaveCV(false)};nt.appendChild(i);
+    }else{
+      nt.textContent=(p.n||{})[r.id]||"";
+    }
+  });
+
+  var fr=t.insertRow();fr.appendChild(mk("th","รวม"));fr.appendChild(mk("th",cv.rows.length+" คน"));
+  STs().forEach(function(s){var th=mk("th",cnt[s[0]]);th.style.textAlign="center";fr.appendChild(th)});fr.appendChild(mk("th",""));
+  wr.appendChild(t);pe.appendChild(wr);wr.scrollLeft=sl;window.scrollTo(0,sy);sideRender(p,cnt);
+}
+
+async function saveCV(msg){
+  try{
+    if(cvSaveTimer){clearTimeout(cvSaveTimer);cvSaveTimer=null}
+    cvNeedsResave=false;
+    $("cvMsg").textContent = "กำลังบันทึกลงฐานข้อมูล...";
+    await flushAutoSaveCV(true);
+    $("cvMsg").textContent=msg||"บันทึกแล้ว";
+    toast("บันทึกข้อมูลลงฐานข้อมูลเรียบร้อยแล้ว");
+  }catch(e){
+    $("cvMsg").textContent="บันทึกไม่ได้: เกิดข้อผิดพลาด (" + e.message + ")";
+    toast("เกิดข้อผิดพลาดในการบันทึก: " + e.message);
+  }
+}
+
+$("cvTerm").onchange=async function(){await flushAutoSaveCV(true);cv.term=this.value;loadYear()};
+$("cvYear").onchange=async function(){if(this.value==="__add")return askAdd("year");await flushAutoSaveCV(true);cv.year=this.value;loadYear()};
+$("cvAct").onchange=function(){if(this.value==="__add")return askAdd("act");cv.act=this.value;var cp=P()[cv.i];if(cp&&cv.edit){cp.a=cv.act;queueAutoSaveCV(true)}renderCV()};
+$("cvWeek").onchange=async function(){if(this.value==="__add")return askAdd("week");await flushAutoSaveCV(true);cv.week=this.value;cv.edit=false;sync();var cw=P()[cv.i];if(cw)cv.act=cw.a;renderCV()};
+$("cvAddOk").onclick=addOk;
+$("cvAddNo").onclick=function(){$("cvAddBox").classList.add("hide");$("cvMsg").textContent=""};
+
+$("cvAdd").onclick=async function(){
+  var m={};cv.rows.forEach(function(r){m[r.id]="m"});
+  var nw=newPaperWeek();cv.week=String(nw);var p={a:cv.act,w:nw,d:$("cvDate").value,m:m,n:{}};cv.papers.push(p);
+  if(cv.weeks.indexOf(String(nw))<0){cv.weeks.unshift(String(nw));try{await setDoc("home/weeks-"+tk(),{list:cv.weeks})}catch(e){}}
+  cv.edit=false;cv.i=P().indexOf(p);renderCV();await saveCV("สร้างกระดาษครั้งใหม่แล้ว");
+};
+
+$("cvSave").onclick=function(){if(!cv.edit)return;cv.edit=false;renderCV();saveCV("บันทึกแล้ว")};
+$("cvEdit").onclick=function(){cv.edit=true;renderCV()};
+$("cvDel").onclick=function(){
+  if(!cvArm){cvArm=true;$("cvDel").textContent="ยืนยันลบ";return}
+  cvArm=false;$("cvDel").textContent="ลบกระดาษนี้";
+  var p=P()[cv.i];cv.papers.splice(cv.papers.indexOf(p),1);pickWeek();renderCV();saveCV("ลบแล้ว");
+};
+
+function navPrev(){var l=P(),k=cv.i;if(k<0)k=l.filter(function(p){return p.w<Number(cv.week)}).length;go(k-1)}
+function navNext(){var l=P(),k=cv.i;if(k<0)k=l.filter(function(p){return p.w<=Number(cv.week)}).length-1;go(k+1)}
+$("cvPrev").onclick=navPrev;
+$("cvNext").onclick=navNext;
+$("cvGo").onchange=function(){go(parseInt(this.value,10)-1)};
+
+/* ==============================================================
+   หน้าโปรไฟล์ของฉัน และ รายงานผลสรุปรายบุคคล (Dedicated Page)
+   ============================================================== */
+var currentProfileSid = "";
+var currentProfileName = "";
+var currentProfileCls = "";
+
+async function openDedicatedProfile(sid, sname, scls){
+  if(cvSaveTimer||cvNeedsResave||cvSaveInFlight){await flushAutoSaveCV(true)}
+  $("menu").classList.add("hide");
+  $("pfClassSec").classList.add("hide");
+  $("homeView").classList.add("hide");
+  $("classView").classList.add("hide");
+  $("profView").classList.remove("hide");
+
+  var adm = role==="admin";
+  if(!sid){
+    try{sid=sessionStorage.getItem("sid")||"";sname=sessionStorage.getItem("sname")||"";scls=sessionStorage.getItem("scls")||""}catch(e){}
+  }
+
+  currentProfileSid = sid;
+  currentProfileName = sname;
+  currentProfileCls = scls || "";
+
+  if(adm && !sid){
+    $("pfNameMain").textContent = "คณะครู / อาจารย์ และกรรมการนักเรียน";
+    $("pfIdMain").textContent = "ADMIN-01";
+    $("pfClsMain").textContent = "งานกิจกรรมนักเรียน นักศึกษา";
+    $("pfRoleBadge").textContent = "คณะครู / อาจารย์ และกรรมการนักเรียน";
+    $("pfAvatar").textContent = "A";
+  }else{
+    if(sid){
+      try{
+        var stRes = await fetch("api.php?action=check_student&id=" + encodeURIComponent(sid), {cache: "no-store"});
+        if(stRes.ok){
+          var stData = await stRes.json();
+          if(stData && stData.ok){
+            sname = stData.name || sname;
+            scls = stData.cls || scls;
+            currentProfileName = sname;
+            currentProfileCls = scls;
+          }
+        }
+      }catch(e){}
+    }
+    $("pfNameMain").textContent = sname || "นักศึกษา";
+    $("pfIdMain").textContent = sid || "-";
+    $("pfClsMain").textContent = scls || "-";
+    $("pfRoleBadge").textContent = "นักศึกษา (ปวช./ปวส.)";
+    $("pfAvatar").textContent = sname ? sname.charAt(0) : "U";
+  }
+
+  pfKey = (adm&&!sid) ? "admin" : sid;
+  var own = pfKey===ownKey();
+  $("pfPhotoActions").classList.toggle("hide",!own);$("pfAvatarBtn").classList.toggle("hide",!own);
+  var ad = await getDoc("avatar/"+pfKey);
+  if(ad.img)paint($("pfAvatar"),ad.img);
+  $("pfDelPhotoBtn").classList.toggle("hide",!(own&&ad.img));
+  var isT = adm&&!sid;
+  $("pfAdmin").classList.toggle("hide",!isT);$("pfFilters").classList.toggle("hide",isT);
+  $("pfReportContent").classList.toggle("hide",isT);$("pfPrintPdf").classList.toggle("hide",isT);
+  if(isT)return;
+  var y = await getDoc("home/years");
+  var ys = y.list && y.list.length ? y.list : [String(new Date().getFullYear()+543)];
+  var s = $("pfYear");s.textContent="";
+  ys.forEach(function(x){var o=mk("option",x);o.value=x;s.appendChild(o)});
+
+  await loadDedicatedProfileStats();
+}
+
+function sumCalc(papers,id,fl){
+  var by={},tot={t:0,m:0,l:0,k:0,s:0,a:0},ev=[];
+  papers.slice().sort(function(a,b){return (a.w-b.w)||(a.d<b.d?-1:a.d>b.d?1:0)}).forEach(function(p){
+    var v=(p.m&&p.m[id])||'m';if('mlksa'.indexOf(v)<0)v='m';if(fl&&v!=='m')v='a';
+    var an=fl?(actName(p.a)||TYPES.flag):p.a;var g=by[an]||(by[an]={t:0,m:0,l:0,k:0,s:0,a:0});
+    g.t++;g[v]++;tot.t++;tot[v]++;
+    if(v!=='m')ev.push({a:an,n:tot.t,w:p.w,d:p.d,v:v,note:(p.n&&p.n[id])||''});
+  });
+  return {by:by,tot:tot,ev:ev};
+}
+
+function sumRender(el,papers,id,fl){
+  el.textContent='';
+  var S=fl?[ST[0],ST[4]]:ST;
+  var r=sumCalc(papers,id,fl);
+  if(!r.tot.t){var e=mk('div','ยังไม่มีข้อมูลการเช็คชื่อในภาคเรียนนี้');e.className='empty';el.appendChild(e);return}
+  var att=function(g){return fl?g.m:g.m+g.l-Math.floor(g.l/2)};
+  var pct=function(g){return g.t?Math.round(att(g)/g.t*100):0};
+  var isPass = pct(r.tot) >= passPct(fl);
+
+  var topBox = document.createElement("div");
+  topBox.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px";
+  
+  var big=mk('div','อัตราการเข้าร่วม: '+pct(r.tot)+'% ('+att(r.tot)+' จาก '+r.tot.t+' ครั้ง)');
+  big.style.fontWeight='700';big.style.fontSize='1.15rem';big.style.color=isPass?'var(--strong)':'var(--red)';
+  topBox.appendChild(big);
+
+  var statusBadge = document.createElement("span");
+  statusBadge.className = "pill small";
+  statusBadge.style.cssText = isPass ? "background:var(--accent);color:var(--on);font-weight:700" : "background:#ffebee;color:var(--red);border-color:var(--red);font-weight:700";
+  statusBadge.textContent = isPass ? "✓ ผ่านกิจกรรม" : "✗ ไม่ผ่านกิจกรรม (ต่ำกว่า "+passPct(fl)+"%)";
+  topBox.appendChild(statusBadge);
+  el.appendChild(topBox);
+
+  var bar=document.createElement('div');bar.className='pbar';var barFill=document.createElement('span');
+  barFill.style.width=pct(r.tot)+'%';
+  if(!isPass) barFill.style.background='var(--red)';
+  bar.appendChild(barFill);el.appendChild(bar);
+
+  // กล่องสรุปตัวเลข 4 ช่อง
+  var sg = document.createElement("div");
+  sg.className = "stat-grid";
+  (fl?[["มา", r.tot.m, "var(--strong)"],["ขาด", r.tot.a, "var(--red)"]]:[
+    ["มาตรงเวลา", r.tot.m, "var(--strong)"],
+    ["มาสาย", r.tot.l, "#e67e22"],
+    ["ลากิจ/ลาป่วย", r.tot.k + r.tot.s, "#2980b9"],
+    ["ขาด (รวมจากสาย)", r.tot.a + Math.floor(r.tot.l/2), "var(--red)"]
+  ]).forEach(function(item){
+    var sb = document.createElement("div");
+    sb.className = "stat-box";
+    sb.innerHTML = "<div class='val' style='color:" + item[2] + "'>" + item[1] + "</div><div class='lbl'>" + item[0] + "</div>";
+    sg.appendChild(sb);
+  });
+  el.appendChild(sg);
+
+  var wr=document.createElement('div');wr.style.overflowX='auto';
+  var t=document.createElement('table');t.className='tb sumt';
+  var hr=t.insertRow();['กิจกรรม','ครั้ง'].concat(S.map(function(s){return s[1]})).concat(['เข้าร่วม']).forEach(function(h){hr.appendChild(mk('th',h))});
+  Object.keys(r.by).forEach(function(a){var g=r.by[a],tr=t.insertRow();tr.insertCell().textContent=fl?actLabel('flag',a):a;tr.insertCell().textContent=g.t;S.forEach(function(s){tr.insertCell().textContent=g[s[0]]});tr.insertCell().textContent=pct(g)+'%'});
+  if(Object.keys(r.by).length>1){var fr=t.insertRow();fr.appendChild(mk('th','รวม'));fr.appendChild(mk('th',r.tot.t));S.forEach(function(s){fr.appendChild(mk('th',r.tot[s[0]]))});fr.appendChild(mk('th',pct(r.tot)+'%'))}
+  wr.appendChild(t);el.appendChild(wr);
+  var nt=mk('div',fl?'* เกณฑ์: ต้องเข้าร่วม 100% จึงผ่านกิจกรรม':'* เกณฑ์: สาย 2 ครั้งนับเป็นขาด 1 ครั้ง · เข้าร่วมตั้งแต่ 80% ขึ้นไปจึงผ่านกิจกรรม');nt.className='empty';nt.style.margin='6px 0 16px';el.appendChild(nt);
+  
+  if(r.ev.length){
+    var h=mk('div','รายการครั้งที่ไม่ได้ “มาตรงเวลา” ('+r.ev.length+' ครั้ง)');h.style.fontWeight='700';h.style.marginBottom='6px';h.style.color='var(--strong)';el.appendChild(h);
+    var lb={};ST.forEach(function(s){lb[s[0]]=s[1]});
+    r.ev.forEach(function(x){
+      var evDiv = mk('div',(fl?actLabel('flag',x.a):x.a)+' ครั้งที่ '+x.n+' · สัปดาห์ '+x.w+' · '+fmtDate(x.d)+' · สถานะ: '+lb[x.v]+(x.note?' ('+x.note+')':''));
+      evDiv.className='sumev';
+      el.appendChild(evDiv);
+    });
+  }
+}
+
+function clsKeyT(t,c){var m=String(c).match(/^(ปวช|ปวส)\.(\d+)\/(\d+)$/);return m?t+"_"+(m[1]==="ปวช"?"c":"s")+m[2]+"-"+m[3]:t+"_"+c}
+
+async function loadDedicatedProfileStats(){
+  var box = $("pfSum");
+  box.textContent = "กำลังรวบรวมประวัติการเข้ากิจกรรม...";
+
+  var cls = currentProfileCls;
+  if(!cls && currentProfileSid){
+    try{
+      var rs=await fetch("api.php?action=check_student&id=" + encodeURIComponent(currentProfileSid), {cache: "no-store"});
+      if(rs.ok){var g=await rs.json();if(g&&g.ok&&g.cls)cls=g.cls}
+    }catch(e){}
+  }
+
+  if(!cls && role!=="admin"){
+    box.innerHTML = "<div class='empty'>ยังไม่พบข้อมูลระดับชั้นของคุณในระบบ</div>";
+    return;
+  }
+
+  var attType = $("pfType").value;
+  var yr = $("pfYear").value;
+  var tm = $("pfTerm").value;
+  
+  var d = {};
+  try{d = await getDoc("att/" + clsKeyT(attType, cls || "ปวช.1/1") + "_" + yr + "-" + tm)}catch(e){}
+  var papers = d.papers || [];
+
+  sumRender(box, papers, currentProfileSid, attType==="flag");
+}
+
+$("openProf").onclick = function(){ openDedicatedProfile(); };
+
+var pfKey="";
+function ownKey(){var s="";try{s=sessionStorage.getItem("sid")||""}catch(e){}return role==="admin"?"admin":s}
+function avLetter(k,n){return k==="admin"?"A":(n||"U").charAt(0)}
+function paint(el,img,letter){el.textContent="";if(img){var i=document.createElement("img");i.src=img;i.alt="";el.appendChild(i)}else el.textContent=letter||""}
+async function homeAv(){var k=ownKey();if(!k)return;try{var d=await getDoc("avatar/"+k);if(d.img)paint($("avatar"),d.img)}catch(e){}}
+homeAv();
+$("pfAvatar").onclick=$("pfAvatarBtn").onclick=$("pfChangePhotoBtn").onclick=function(){if(pfKey===ownKey())$("pfPhotoInput").click()};
+$("pfPhotoInput").onchange=function(){
+  var f=this.files[0];this.value="";if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){var im=new Image();im.onload=async function(){
+    var c=document.createElement("canvas"),n=256,m=Math.min(im.width,im.height);c.width=c.height=n;
+    c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);
+    var u=c.toDataURL("image/jpeg",.85);
+    try{
+      await setDoc("avatar/"+pfKey,{img:u});
+      paint($("pfAvatar"),u);paint($("avatar"),u);$("pfDelPhotoBtn").classList.remove("hide");toast("เปลี่ยนรูปโปรไฟล์แล้ว");
+    }catch(e){toast("บันทึกรูปโปรไฟล์ไม่สำเร็จ: "+(e.message||"เกิดข้อผิดพลาด"))}};
+    im.src=rd.result};
+  rd.readAsDataURL(f);
+};
+$("pfDelPhotoBtn").onclick=async function(){
+  try{
+    await setDoc("avatar/"+pfKey,{});
+    paint($("pfAvatar"),"",avLetter(pfKey,currentProfileName));paint($("avatar"),"",avLetter(pfKey,currentProfileName));
+    this.classList.add("hide");toast("ลบรูปโปรไฟล์แล้ว");
+  }catch(e){toast("ลบรูปโปรไฟล์ไม่สำเร็จ: "+(e.message||"เกิดข้อผิดพลาด"))}
+};
+document.querySelectorAll("#pfAdmin [data-go]").forEach(function(b){b.onclick=function(){
+  var g=b.dataset.go;
+  if(g==="export"){$("pfBack").click();toast("เลือกห้องเรียน แล้วกดส่งออก Excel / PDF")}
+  else if(g==="editAct"){$("pfBack").click();$("editAct").click()}
+  else if(g==="classSum"){openClassSum()}
+  else $(g).click();
+}});
+var pfFromTc=false;
+$("pfBack").onclick = function(){
+  if(pfFromTc){
+    pfFromTc=false;
+    openDedicatedProfile().then(function(){openClassSum()});
+    return;
+  }
+  $("profView").classList.add("hide");
+  $("homeView").classList.remove("hide");
+  loadHome();
+};
+
+// ==============================================================
+// สรุปผลรายห้องเรียน (ครู): ผลรายบุคคล + สถิติการเข้ากิจกรรมของห้อง
+// ==============================================================
+var tcSel={cls:"",type:"club",yr:"",tm:"1"}, tcSeq=0, tcCache=null;
+function tcEmpty(t){var e=mk("div",t);e.className="empty";return e}
+function tcPct(g,fl){var a=fl?g.m:g.m+g.l-Math.floor(g.l/2);return g.t?Math.round(a/g.t*100):0}
+function tcFill(sel,items,cur){
+  sel.textContent="";
+  items.forEach(function(x){var o=mk("option",x);o.value=x;sel.appendChild(o)});
+  if(cur&&items.indexOf(cur)>=0)sel.value=cur;
+}
+
+async function openClassSum(){
+  $("pfClassSec").classList.remove("hide");
+  var y=await getDoc("home/years");
+  var ys=y.list&&y.list.length?y.list:[String(new Date().getFullYear()+543)];
+  tcFill($("tcCls"),classes,tcSel.cls);
+  tcFill($("tcYear"),ys,tcSel.yr);
+  $("tcType").value=tcSel.type;$("tcTerm").value=tcSel.tm;
+  $("pfClassSec").scrollIntoView({behavior:"smooth",block:"start"});
+  loadClassSum();
+}
+
+async function loadClassSum(){
+  var seq=++tcSeq,box=$("tcBody");
+  var cls=$("tcCls").value,type=$("tcType").value,yr=$("tcYear").value,tm=$("tcTerm").value,fl=type==="flag";
+  tcSel={cls:cls,type:type,yr:yr,tm:tm};
+  box.textContent="";
+  if(!cls){box.appendChild(tcEmpty("ยังไม่มีระดับชั้น กรุณาเพิ่มระดับชั้นที่หน้าหลักก่อน"));return}
+  box.appendChild(tcEmpty("กำลังรวบรวมข้อมูล..."));
+
+  var rows=[];
+  try{
+    var rs=await fetch("api.php?action=get_students&cls=" + encodeURIComponent(cls), {cache: "no-store"});
+    if(rs.ok){
+      var dt=await rs.json();
+      if(Array.isArray(dt)) rows=dt.sort(function(a,b){return a.id.localeCompare(b.id)});
+    }
+  }catch(e){}
+  var d={};try{d=await getDoc("att/"+clsKeyT(type,cls)+"_"+yr+"-"+tm)}catch(e){}
+  if(seq!==tcSeq)return;
+
+  var papers=(d.papers||[]).slice().sort(function(a,b){return (a.w-b.w)||(a.d<b.d?-1:a.d>b.d?1:0)});
+  box.textContent="";
+  var head=mk("div","ระดับชั้น "+cls+" · "+TYPES[type]+" · เทอม "+tm+" ปีการศึกษา "+yr);
+  head.style.cssText="font-weight:700;color:var(--strong);font-size:1.05rem;margin-bottom:12px";
+  box.appendChild(head);
+  if(!rows.length){box.appendChild(tcEmpty("ยังไม่มีนักศึกษาในระดับชั้นนี้"));return}
+  if(!papers.length){box.appendChild(tcEmpty("ยังไม่มีข้อมูลการเช็คชื่อในภาคเรียนนี้"));return}
+
+  var list=rows.map(function(r){var s=sumCalc(papers,r.id,fl).tot;return {r:r,s:s,pct:tcPct(s,fl)}});
+  var pass=list.filter(function(x){return x.pct>=passPct(fl)}).length;
+  var avg=Math.round(list.reduce(function(a,x){return a+x.pct},0)/list.length);
+  var sum={m:0,l:0,k:0,s:0,a:0};
+  list.forEach(function(x){["m","l","k","s","a"].forEach(function(k){sum[k]+=x.s[k]})});
+
+  // ---- การ์ดสถิติภาพรวม ----
+  var cards=[["นักศึกษาทั้งหมด",rows.length+" คน","var(--strong)"],["จำนวนครั้งที่เช็ค",papers.length+" ครั้ง","var(--strong)"],
+    ["อัตราเข้าร่วมเฉลี่ย",avg+"%",avg>=passPct(fl)?"var(--strong)":"var(--red)"],["ผ่านกิจกรรม",pass+" คน","var(--strong)"],
+    ["ไม่ผ่านกิจกรรม",(list.length-pass)+" คน",list.length-pass?"var(--red)":"var(--strong)"]];
+  var sg=document.createElement("div");sg.className="stat-grid";
+  cards.forEach(function(c){var b=document.createElement("div");b.className="stat-box";
+    var v=mk("div",c[1]);v.className="val";v.style.color=c[2];var l=mk("div",c[0]);l.className="lbl";b.appendChild(v);b.appendChild(l);sg.appendChild(b)});
+  box.appendChild(sg);
+
+  var tl=fl?[["มา",sum.m],["ขาด",sum.a]]:[["มา",sum.m],["สาย",sum.l],["ลากิจ",sum.k],["ลาป่วย",sum.s],["ขาด",sum.a]];
+  var tt=mk("div","ยอดรวมทั้งห้อง (คน-ครั้ง): "+tl.map(function(x){return x[0]+" "+x[1]}).join(" · "));
+  tt.className="empty";tt.style.marginBottom="20px";box.appendChild(tt);
+
+  // ---- สถิติรายครั้ง ----
+  var h1=mk("div","สถิติการเข้าร่วมรายครั้ง");h1.style.cssText="font-weight:700;color:var(--strong);margin:6px 0 8px";box.appendChild(h1);
+  var w1=document.createElement("div");w1.style.overflowX="auto";
+  var t1=document.createElement("table");t1.className="tb sumt";
+  var hr1=t1.insertRow();["ครั้งที่","กิจกรรม","สัปดาห์","วันที่"].concat((fl?[ST[0],ST[4]]:ST).map(function(s){return s[1]})).concat(["เข้าร่วม (มา+สาย)",""]).forEach(function(h){hr1.appendChild(mk("th",h))});
+  papers.forEach(function(p,i){
+    var c={m:0,l:0,k:0,s:0,a:0};
+    rows.forEach(function(r){var v=(p.m&&p.m[r.id])||"m";if("mlksa".indexOf(v)<0)v="m";if(fl&&v!=="m")v="a";c[v]++});
+    var pc=rows.length?Math.round((c.m+(fl?0:c.l))/rows.length*100):0;
+    var tr=t1.insertRow();
+    tr.insertCell().textContent=i+1;
+    var ca=tr.insertCell();ca.textContent=fl?actLabel("flag",p.a):p.a;ca.style.textAlign="left";
+    tr.insertCell().textContent=p.w;tr.insertCell().textContent=fmtDate(p.d);
+    (fl?[ST[0],ST[4]]:ST).forEach(function(s){tr.insertCell().textContent=c[s[0]]});
+    tr.insertCell().textContent=pc+"%";
+    var bc=tr.insertCell();bc.style.minWidth="90px";
+    var pb=document.createElement("div");pb.className="pbar";pb.style.margin="0";
+    var pf=document.createElement("span");pf.style.width=pc+"%";if(pc<passPct(fl))pf.style.background="var(--red)";pb.appendChild(pf);bc.appendChild(pb);
+  });
+  w1.appendChild(t1);box.appendChild(w1);
+
+  // ---- ตารางผลรายบุคคล ----
+  var h2=mk("div","ผลการเข้ากิจกรรมรายบุคคล");h2.style.cssText="font-weight:700;color:var(--strong);margin:26px 0 8px";box.appendChild(h2);
+  var bar=document.createElement("div");bar.className="row";bar.style.cssText="margin-bottom:10px;align-items:center";
+  bar.innerHTML="<select id='tcFilter'><option value='all'>แสดงทั้งหมด</option><option value='fail'>เฉพาะไม่ผ่าน</option><option value='pass'>เฉพาะผ่าน</option></select>"+
+    "<select id='tcSort'><option value='id'>เรียงตามรหัสนักศึกษา</option><option value='asc'>เปอร์เซ็นต์ น้อย → มาก</option><option value='desc'>เปอร์เซ็นต์ มาก → น้อย</option></select>";
+  box.appendChild(bar);
+  var tw=document.createElement("div");tw.id="tcTable";box.appendChild(tw);
+  var exb=document.createElement("div");exb.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px";
+  var ex=document.createElement("button");ex.className="pill";ex.type="button";ex.textContent="ส่งออก Excel สรุปห้องนี้";
+  ex.onclick=exportClassSum;exb.appendChild(ex);
+  var ex2=document.createElement("button");ex2.className="pill";ex2.type="button";ex2.id="tcPdfBtn";ex2.textContent="ส่งออก PDF สรุปห้องนี้";ex2.style.borderColor="var(--strong)";ex2.style.fontWeight="600";
+  ex2.onclick=exportClassSumPdf;exb.appendChild(ex2);box.appendChild(exb);
+  var nt=mk("div",fl?"* เกณฑ์: ต้องเข้าร่วม 100% จึงผ่านกิจกรรม":"* เกณฑ์: สาย 2 ครั้งนับเป็นขาด 1 ครั้ง · เข้าร่วมตั้งแต่ 80% ขึ้นไปจึงผ่านกิจกรรม");
+  nt.className="empty";nt.style.marginTop="8px";box.appendChild(nt);
+
+  tcCache={list:list,fl:fl,cls:cls,type:type,yr:yr,tm:tm,papers:papers};
+  $("tcFilter").onchange=$("tcSort").onchange=renderTcTable;
+  renderTcTable();
+}
+
+function renderTcTable(){
+  var c=tcCache,wrap=$("tcTable");if(!c||!wrap)return;
+  var f=$("tcFilter").value,so=$("tcSort").value;
+  var rows=c.list.filter(function(x){return f==="all"||(f==="pass"?x.pct>=passPct(c.fl):x.pct<passPct(c.fl))});
+  if(so==="asc")rows.sort(function(a,b){return a.pct-b.pct||a.r.id.localeCompare(b.r.id)});
+  else if(so==="desc")rows.sort(function(a,b){return b.pct-a.pct||a.r.id.localeCompare(b.r.id)});
+  wrap.textContent="";
+  var S=c.fl?[ST[0],ST[4]]:ST;
+  var w=document.createElement("div");w.style.overflowX="auto";
+  var t=document.createElement("table");t.className="tb sumt";
+  var hr=t.insertRow();["ลำดับ","รหัสนักศึกษา","ชื่อ-นามสกุล","ครั้ง"].concat(S.map(function(s){return s[1]})).concat(["เข้าร่วม","ผลการประเมิน"]).forEach(function(h){hr.appendChild(mk("th",h))});
+  rows.forEach(function(x,i){
+    var tr=t.insertRow();
+    tr.insertCell().textContent=i+1;tr.insertCell().textContent=x.r.id;
+    var nc=tr.insertCell();nc.textContent=x.r.name;nc.style.cssText="text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--accent-d);white-space:nowrap";
+    nc.title="ดูหน้าสรุปผลรายบุคคล";
+    nc.onclick=function(){openStuFromClass(x.r,c.type,c.yr,c.tm)};
+    tr.insertCell().textContent=x.s.t;
+    S.forEach(function(s){tr.insertCell().textContent=x.s[s[0]]});
+    var pc=tr.insertCell();pc.textContent=x.pct+"%";pc.style.fontWeight="700";pc.style.color=x.pct>=passPct(c.fl)?"var(--strong)":"var(--red)";
+    var rc=tr.insertCell();var ok=x.pct>=passPct(c.fl);
+    var b=mk("span",ok?"✓ ผ่าน":"✗ ไม่ผ่าน");b.className="pill small";
+    b.style.cssText=ok?"background:var(--accent);color:var(--on);font-weight:700":"background:#ffebee;color:var(--red);border-color:var(--red);font-weight:700";
+    rc.appendChild(b);
+  });
+  if(!rows.length){var tr=t.insertRow();var td=tr.insertCell();td.colSpan=hr.cells.length;td.textContent="ไม่พบรายชื่อตามเงื่อนไขที่เลือก";td.style.textAlign="center";td.className="empty"}
+  w.appendChild(t);wrap.appendChild(w);
+}
+
+async function openStuFromClass(r,type,yr,tm){
+  pfFromTc=true;
+  await openDedicatedProfile(r.id,r.name,r.cls);
+  $("pfType").value=type;
+  if(yr&&Array.prototype.some.call($("pfYear").options,function(o){return o.value===yr}))$("pfYear").value=yr;
+  $("pfTerm").value=tm;
+  window.scrollTo(0,0);
+  await loadDedicatedProfileStats();
+}
+
+function exportClassSum(){
+  var c=tcCache;if(!c)return;
+  if(!window.XLSX){toast("โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ");return}
+  var aoa=[["ลำดับ","รหัสนักศึกษา","ชื่อ-นามสกุล","จำนวนครั้ง","มา","สาย","ลากิจ","ลาป่วย","ขาด","เข้าร่วม (%)","ผลการประเมิน"]];
+  c.list.forEach(function(x,i){aoa.push([i+1,x.r.id,x.r.name,x.s.t,x.s.m,x.s.l,x.s.k,x.s.s,x.s.a,x.pct,x.pct>=passPct(c.fl)?"ผ่าน":"ไม่ผ่าน"])});
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),"สรุปรายห้อง");
+  XLSX.writeFile(wb,"สรุปผลห้อง_"+c.cls.replace("/","-")+"_ปี"+c.yr+"-เทอม"+c.tm+"_"+(c.fl?"หลัก":"ชมรม")+".xlsx");
+  toast("ส่งออก Excel เรียบร้อยแล้ว");
+}
+
+// ---------- ส่งออก PDF สรุปผลรายห้องเรียน ----------
+function tcShortDate(v){if(!v)return "-";var d=new Date(v+"T00:00:00");return isNaN(d)?v:d.toLocaleDateString("th-TH",{day:"numeric",month:"short",year:"numeric"})}
+
+function tcPdfEl(c,kind,heads,wid,rows,cont,no,total,top,last){
+  var el=rpE("div",null,"position:relative;width:"+RPW+"px;height:"+RPH+"px;box-sizing:border-box;padding:44px 48px;background:#fff;color:#26331f;font-family:Noto Sans Thai,sans-serif;overflow:hidden");
+  el.appendChild(rpE("div",(kind==="stu"?"สรุปผลการเข้ากิจกรรมรายบุคคล":"สถิติการเข้าร่วมกิจกรรมรายครั้ง")+(cont?" (ต่อ)":""),"text-align:center;font-size:22px;font-weight:700;color:#607d3b;line-height:32px"));
+  el.appendChild(rpE("div",TYPES[c.type],"text-align:center;font-size:14px;margin-bottom:14px;line-height:22px"));
+  el.appendChild(rpE("div","ระดับชั้น "+c.cls+"     ปีการศึกษา "+c.yr+"     เทอม "+c.tm,"font-size:14px;line-height:24px;white-space:pre"));
+  if(top)top.forEach(function(t){el.appendChild(rpE("div",t,"font-size:13px;line-height:24px;white-space:pre"))});
+  var tb=rpE("table",null,"width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px");
+  var cg=document.createElement("colgroup");wid.forEach(function(w){var k=document.createElement("col");k.style.width=w+"%";cg.appendChild(k)});tb.appendChild(cg);
+  var hr=document.createElement("tr");heads.forEach(function(h){rpCell(hr,h,"background:#b2d3c2;font-weight:700;text-align:center","th")});tb.appendChild(hr);
+  rows.forEach(function(r){
+    var tr=document.createElement("tr");
+    r.forEach(function(v,i){
+      var css="text-align:center;";
+      var isName=(kind==="stu"&&i===2)||(kind==="ses"&&i===1);
+      if(isName)css="text-align:left;white-space:nowrap;overflow:hidden;";
+      if(kind==="stu"&&i===r.length-1&&v==="ไม่ผ่าน")css+="color:#720a00;font-weight:700;";
+      if(kind==="stu"&&i===r.length-2&&r[r.length-1]==="ไม่ผ่าน")css+="color:#720a00;font-weight:700;";
+      rpCell(tr,v,css);
+    });
+    tb.appendChild(tr);
+  });
+  el.appendChild(tb);
+  if(kind==="stu"&&last)el.appendChild(rpE("div",c.fl?"* เกณฑ์: ต้องเข้าร่วม 100% จึงผ่านกิจกรรม":"* เกณฑ์: สาย 2 ครั้งนับเป็นขาด 1 ครั้ง · เข้าร่วมตั้งแต่ 80% ขึ้นไปจึงผ่านกิจกรรม","font-size:12px;line-height:22px;margin-top:8px;color:#607d3b"));
+  if(last){
+    var sg=rpE("div",null,"width:340px;margin:26px 0 0 auto;text-align:center;font-size:14px;line-height:26px");
+    sg.appendChild(rpE("div","ลงชื่อ ........................................ ครูผู้ดูแล"));
+    sg.appendChild(rpE("div","(........................................)"));el.appendChild(sg);
+  }
+  el.appendChild(rpE("div","หน้า "+no+" / "+total,"position:absolute;right:48px;bottom:18px;font-size:11px;color:#607d3b"));
+  return el;
+}
+
+async function exportClassSumPdf(){
+  var c=tcCache,b=$("tcPdfBtn");if(!c)return;
+  if(!window.jspdf||!window.html2canvas){toast("โหลดตัวสร้างไฟล์ PDF ไม่สำเร็จ");return}
+  var old=b.textContent;
+  try{
+    b.disabled=true;b.textContent="กำลังสร้าง PDF...";
+    var fl=c.fl,S=fl?[ST[0],ST[4]]:ST,n=c.list.length;
+    var pass=c.list.filter(function(x){return x.pct>=passPct(c.fl)}).length;
+    var avg=Math.round(c.list.reduce(function(a,x){return a+x.pct},0)/n);
+    var sum={m:0,l:0,k:0,s:0,a:0};c.list.forEach(function(x){["m","l","k","s","a"].forEach(function(k){sum[k]+=x.s[k]})});
+
+    var stuHeads=["ลำดับ","รหัสนักศึกษา","ชื่อ-นามสกุล","ครั้ง"].concat(S.map(function(s){return s[1]})).concat(["เข้าร่วม","ผล"]);
+    var stuWid=fl?[6,18,36,8,8,8,8,8]:[5,15,26,6,6,6,7,7,6,8,8];
+    var stuRows=c.list.map(function(x,i){return [i+1,x.r.id,x.r.name,x.s.t].concat(S.map(function(s){return x.s[s[0]]})).concat([x.pct+"%",x.pct>=passPct(fl)?"ผ่าน":"ไม่ผ่าน"])});
+    var top=["นักศึกษา "+n+" คน     จำนวนครั้งที่เช็ค "+c.papers.length+" ครั้ง     อัตราเข้าร่วมเฉลี่ย "+avg+"%     ผ่าน "+pass+" คน     ไม่ผ่าน "+(n-pass)+" คน",
+      "ยอดรวมทั้งห้อง (คน-ครั้ง):  "+S.map(function(s){return s[1]+" "+sum[s[0]]}).join("   ")];
+
+    var sesHeads=["ครั้งที่","กิจกรรม","สัปดาห์","วันที่"].concat(S.map(function(s){return s[1]})).concat(["เข้าร่วม (มา+สาย)"]);
+    var sesWid=fl?[8,30,9,19,9,9,16]:[7,22,8,17,6,6,7,7,6,14];
+    var stus=c.list.map(function(x){return x.r});
+    var sesRows=c.papers.map(function(p,i){
+      var k={m:0,l:0,k:0,s:0,a:0};
+      stus.forEach(function(r){var v=(p.m&&p.m[r.id])||"m";if("mlksa".indexOf(v)<0)v="m";if(fl&&v!=="m")v="a";k[v]++});
+      var pc=n?Math.round((k.m+(fl?0:k.l))/n*100):0;
+      return [i+1,fl?actLabel("flag",p.a):p.a,p.w,tcShortDate(p.d)].concat(S.map(function(s){return k[s[0]]})).concat([pc+"%"]);
+    });
+
+    var specs=[];
+    var first=stuRows.slice(0,22),rest=rpChunk(stuRows.slice(22),28);
+    specs.push({kind:"stu",heads:stuHeads,wid:stuWid,rows:first,cont:false,top:top});
+    rest.forEach(function(r){specs.push({kind:"stu",heads:stuHeads,wid:stuWid,rows:r,cont:true})});
+    rpChunk(sesRows,28).forEach(function(r,i){specs.push({kind:"ses",heads:sesHeads,wid:sesWid,rows:r,cont:i>0})});
+
+    try{await Promise.all([document.fonts.load("400 14px Noto Sans Thai"),document.fonts.load("700 14px Noto Sans Thai")])}catch(e){}
+    var host=rpE("div",null,"position:fixed;left:-10000px;top:0;z-index:-1");document.body.appendChild(host);
+    var doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",orientation:"portrait",compress:true});
+    try{
+      for(var i=0;i<specs.length;i++){
+        b.textContent="กำลังสร้างหน้า "+(i+1)+" / "+specs.length+"...";
+        var sp=specs[i];
+        var el=tcPdfEl(c,sp.kind,sp.heads,sp.wid,sp.rows,sp.cont,i+1,specs.length,sp.top,i===specs.length-1);
+        host.appendChild(el);
+        var cv2=await window.html2canvas(el,{scale:2,backgroundColor:"#ffffff",logging:false});
+        if(i)doc.addPage();
+        doc.addImage(cv2.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297,undefined,"FAST");
+        host.removeChild(el);
+      }
+    }finally{host.remove()}
+    doc.save("สรุปผลห้อง_"+c.cls.replace("/","-")+"_ปี"+c.yr+"-เทอม"+c.tm+"_"+(fl?"หลัก":"ชมรม")+".pdf");
+    toast("ส่งออก PDF เรียบร้อยแล้ว");
+  }catch(e){toast("ส่งออก PDF ไม่สำเร็จ: "+((e&&e.message)||"ไม่ทราบสาเหตุ"))}
+  finally{b.disabled=false;b.textContent=old}
+}
+["tcCls","tcType","tcYear","tcTerm"].forEach(function(id){$(id).onchange=loadClassSum});
+$("tcClose").onclick=function(){$("pfClassSec").classList.add("hide")};
+["pfType","pfYear","pfTerm"].forEach(function(id){$(id).onchange=loadDedicatedProfileStats});
+
+// ==============================================================
+// ส่งออก PDF รายงานผลรายบุคคล (Print Individual Report to PDF)
+// ==============================================================
+async function exportProfilePdf(){
+  var b = $("pfPrintPdf");
+  try{
+    if(!window.jspdf || !window.html2canvas){toast("กำลังโหลดไลบรารี PDF...");return}
+    b.disabled = true;
+    b.textContent = "กำลังสร้าง PDF...";
+
+    var el = document.createElement("div");
+    el.style.cssText = "width:794px;padding:44px 48px;background:#fff;color:#26331f;font-family:Noto Sans Thai,sans-serif;box-sizing:border-box";
+
+    el.innerHTML = `
+      <div style="text-align:center;font-size:20px;font-weight:700;color:#607d3b;margin-bottom:4px">
+        รายงานสรุปผลการเข้าร่วมกิจกรรมรายบุคคล
+      </div>
+      <div style="text-align:center;font-size:14px;color:#26331f;margin-bottom:14px">
+        ${TYPES[$("pfType").value]} • ภาคเรียนที่ ${$("pfTerm").value} ปีการศึกษา ${$("pfYear").value}
+      </div>
+      <div style="display:flex;justify-content:space-between;border-bottom:2px solid #b2d3c2;padding-bottom:10px;margin-bottom:14px;font-size:13px">
+        <div>ชื่อ-นามสกุล: <strong>${$("pfNameMain").textContent}</strong></div>
+        <div>รหัสประจำตัว: <strong>${$("pfIdMain").textContent}</strong></div>
+        <div>ระดับชั้น: <strong>${$("pfClsMain").textContent}</strong></div>
+      </div>
+      <div style="margin-top:14px">
+        ${$("pfSum").innerHTML}
+      </div>
+      <div style="margin-top:34px;display:flex;justify-content:flex-end">
+        <div style="text-align:center;font-size:13px;line-height:22px;width:240px">
+          <div>ลงชื่อ ................................................</div>
+          <div style="margin-top:4px">(................................................)</div>
+          <div style="color:#607d3b">ครูที่ปรึกษา / ผู้ดูแลกิจกรรม</div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(el);
+    var canvas = await html2canvas(el, {scale: 2, backgroundColor: "#ffffff"});
+    document.body.removeChild(el);
+
+    var doc = new jspdf.jsPDF({unit: "mm", format: "a4", orientation: "portrait"});
+    doc.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297);
+    
+    var filename = "รายงานกิจกรรม_" + ($("pfIdMain").textContent || "นักศึกษา") + "_" + $("pfYear").value + "-T" + $("pfTerm").value + ".pdf";
+    doc.save(filename);
+    toast("ส่งออก PDF รายงานผลรายบุคคลแล้ว");
+  }catch(e){
+    toast("ส่งออก PDF ไม่สำเร็จ: " + e.message);
+  }finally{
+    b.disabled = false;
+    b.textContent = "🖨️ พิมพ์ / บันทึกเป็น PDF รายบุคคล";
+  }
+}
+$("pfPrintPdf").onclick = exportProfilePdf;
+
+// ==============================================================
+// ส่งออก PDF เฉพาะกระดาษแผ่นที่กำลังดูอยู่ (Single Paper PDF)
+// ==============================================================
+async function exportSinglePaperPdf(){
+  var l=P(), p=l[cv.i], b=$("cvPdfSingle");
+  if(!p){toast("ไม่มีกระดาษเช็คชื่อให้ส่งออก");return}
+  try{
+    b.disabled = true;
+    b.textContent = "กำลังเตรียม PDF...";
+    
+    var cnt={m:0,l:0,k:0,s:0,a:0};
+    var all=cv.rows.map(function(r,j){
+      var v=(p.m&&p.m[r.id])||'m';
+      if('mlksa'.indexOf(v)<0)v='m';
+      if(actType!=='flag'&&v==='l')v='m';
+      cnt[v]++;
+      return {no:j+1,id:r.id,name:r.name,v:v,note:(p.n&&p.n[r.id])||''};
+    });
+
+    var pg = {kind:'sheet',t:cv.term,a:actLabel(actType,cv.act),n:cv.i+1,w:p.w,d:p.d,rows:all.slice(0,30),cnt:cnt,total:all.length,cont:false,last:true};
+    var el = rpBuild(pg, 1, 1);
+    
+    var host = rpE('div',null,'position:fixed;left:-10000px;top:0;z-index:-1');
+    document.body.appendChild(host);
+    host.appendChild(el);
+    
+    var canvas = await html2canvas(el, {scale:2, backgroundColor:'#ffffff'});
+    host.remove();
+
+    var doc = new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    doc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, 210, 297);
+
+    var name = 'เช็คชื่อ_' + cv.cls.replace('/','-') + '_ครั้งที่' + (cv.i+1) + '_สัปดาห์' + p.w + '.pdf';
+    doc.save(name);
+    toast("ส่งออก PDF ครั้งนี้เรียบร้อยแล้ว");
+  }catch(e){
+    toast("ส่งออกไม่สำเร็จ: " + e.message);
+  }finally{
+    b.disabled = false;
+    b.textContent = "📄 PDF ครั้งนี้";
+  }
+}
+$("cvPdfSingle").onclick = exportSinglePaperPdf;
+
+// ==============================================================
+// ส่งออก Excel และ PDF รวมเทอม
+// ==============================================================
+async function exportCV(){
+  var m=$("cvMsg");
+  try{
+    if(!window.XLSX){m.textContent="โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ";return}
+    m.textContent="กำลังเตรียมไฟล์ Excel...";
+    var wb=XLSX.utils.book_new(),sum=[["รหัสนักศึกษา","ชื่อ-นามสกุล","เทอม","จำนวนครั้ง","มา","สาย","ลากิจ","ลาป่วย","ขาด"]];
+    for(var t=1;t<=2;t++){
+      var d=t===Number(cv.term)?{papers:cv.papers}:await getDoc("att/"+clsKey(cv.cls)+"_"+cv.year+"-"+t);
+      var ps=(d.papers||[]).map(function(p){var q=Object.assign({},p);if(actType==="flag")q.a=actLabel("flag",p.a);return q});
+      var by={};ps.forEach(function(p){(by[p.a]=by[p.a]||[]).push(p)});
+      var rows=[["กิจกรรม","ครั้งที่","สัปดาห์ที่","วันที่","รหัสนักศึกษา","ชื่อ-นามสกุล","สถานะ","หมายเหตุ"]],tot={};
+      Object.keys(by).forEach(function(a){
+        by[a].sort(function(x,y){return (x.w-y.w)||(x.d<y.d?-1:x.d>y.d?1:0)}).forEach(function(p,i){
+          cv.rows.forEach(function(r){
+            var v=p.m[r.id]||"m",lab=ST.filter(function(x){return x[0]===v})[0][1];
+            rows.push([a,i+1,p.w,p.d,r.id,r.name,lab,(p.n||{})[r.id]||""]);
+            var o=tot[r.id]=tot[r.id]||{n:0,m:0,l:0,k:0,s:0,a:0};o.n++;o[v]++;
+          });
+        });
+      });
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),"เทอม "+t);
+      cv.rows.forEach(function(r){var o=tot[r.id]||{n:0,m:0,l:0,k:0,s:0,a:0};sum.push([r.id,r.name,t,o.n,o.m,o.l,o.k,o.s,o.a])});
+    }
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),"สรุป");
+    wb.SheetNames.unshift(wb.SheetNames.pop());
+    var name="เช็คชื่อ_"+cv.cls.replace("/","-")+"_ปี"+cv.year+"_"+(actType==="flag"?"หลัก":"ชมรม")+".xlsx";
+    XLSX.writeFile(wb, name);
+    m.textContent="ส่งออกไฟล์ Excel เรียบร้อยแล้ว";
+  }catch(e){m.textContent="ส่งออกไม่ได้: "+((e&&e.message)||"ไม่ทราบสาเหตุ")}
+}
+$("cvExp").onclick=exportCV;
+
+var RPW=794,RPH=1123,RPR=30;
+function rpE(tag,txt,css){var e=document.createElement(tag);if(txt!==undefined&&txt!==null)e.textContent=txt;if(css)e.style.cssText=css;return e}
+function rpCell(tr,txt,css,tag){var c=document.createElement(tag||'td');c.textContent=txt;c.style.cssText='border:1px solid #98bf64;padding:3px 3px;line-height:17px;font-size:13px;'+(css||'');tr.appendChild(c);return c}
+function rpChunk(a,n){var o=[];for(var i=0;i<a.length;i+=n)o.push(a.slice(i,i+n));return o}
+
+function rpBuild(pg,no,total){
+  var el=rpE('div',null,'position:relative;width:'+RPW+'px;height:'+RPH+'px;box-sizing:border-box;padding:44px 48px;background:#fff;color:#26331f;font-family:Noto Sans Thai,sans-serif;overflow:hidden');
+  var sum=pg.kind==='sum';
+  var nl=actType!=='flag',SF=function(s){return !nl||s[0]!=='l'};
+  el.appendChild(rpE('div',(sum?'สรุปผลรายบุคคล':'รายงานผลการเช็คชื่อกิจกรรม')+(pg.cont?' (ต่อ)':''),'text-align:center;font-size:22px;font-weight:700;color:#607d3b;line-height:32px'));
+  el.appendChild(rpE('div',TYPES[actType],'text-align:center;font-size:14px;margin-bottom:14px;line-height:22px'));
+  el.appendChild(rpE('div','ระดับชั้น '+cv.cls+'     ปีการศึกษา '+cv.year+'     เทอม '+pg.t,'font-size:14px;line-height:24px;white-space:pre'));
+  if(!sum)el.appendChild(rpE('div','กิจกรรม '+pg.a+'     ครั้งที่ '+pg.n+'     สัปดาห์ที่ '+pg.w+'     วันที่ '+fmtDate(pg.d),'font-size:14px;line-height:24px;white-space:pre'));
+  var tb=rpE('table',null,'width:100%;border-collapse:collapse;table-layout:fixed;margin-top:12px');
+  var heads=sum?['ลำดับ','รหัสนักศึกษา','ชื่อ-นามสกุล','ครั้ง','มา','สาย','ลากิจ','ลาป่วย','ขาด','เข้าร่วม']:(nl?['ลำดับ','รหัสนักศึกษา','ชื่อ-นามสกุล','มา','ลากิจ','ลาป่วย','ขาด','หมายเหตุ']:['ลำดับ','รหัสนักศึกษา','ชื่อ-นามสกุล','มา','สาย','ลากิจ','ลาป่วย','ขาด','หมายเหตุ']);
+  var wid=sum?[5,15,25,7,7,7,8,7,7,12]:(nl?[5,15,24,9,9,10,9,19]:[5,15,24,8,8,8,9,8,15]);
+  var cg=document.createElement('colgroup');wid.forEach(function(w){var c=document.createElement('col');c.style.width=w+'%';cg.appendChild(c)});tb.appendChild(cg);
+  var hr=document.createElement('tr');heads.forEach(function(h){rpCell(hr,h,'background:#b2d3c2;font-weight:700;text-align:center','th')});tb.appendChild(hr);
+  var nm='white-space:nowrap;overflow:hidden;';
+  pg.rows.forEach(function(r){
+    var tr=document.createElement('tr');
+    rpCell(tr,r.no,'text-align:center');rpCell(tr,r.id,'text-align:center');rpCell(tr,r.name,nm);
+    if(sum){var o=r.o;[o.n,o.m,o.l,o.k,o.s,o.a].forEach(function(x){rpCell(tr,x,'text-align:center')});rpCell(tr,o.n?Math.round((o.m+o.l)/o.n*100)+'%':'-','text-align:center')}
+    else{ST.filter(SF).forEach(function(s){rpCell(tr,r.v===s[0]?'✓':'','text-align:center;'+(s[0]==='a'?'color:#720a00;font-weight:700':''))});rpCell(tr,r.note,nm+'font-size:12px')}
+    tb.appendChild(tr);
+  });
+  if(!sum&&pg.last){
+    var tr=document.createElement('tr');var c=rpCell(tr,'รวม','text-align:center;font-weight:700;background:#eef5f0');c.colSpan=3;
+    ST.filter(SF).forEach(function(s){rpCell(tr,pg.cnt[s[0]],'text-align:center;font-weight:700;background:#eef5f0')});rpCell(tr,'','background:#eef5f0');tb.appendChild(tr);
+  }
+  el.appendChild(tb);
+  if(!sum&&pg.last){
+    var at=pg.cnt.m+pg.cnt.l;
+    el.appendChild(rpE('div','จำนวนนักศึกษา '+pg.total+' คน     เข้าร่วม '+at+' คน ('+(pg.total?Math.round(at/pg.total*100):0)+'%)  '+(nl?'[มา]':'[มา + สาย]'),'font-size:13px;line-height:24px;margin-top:10px;white-space:pre'));
+    var sg=rpE('div',null,'width:340px;margin:26px 0 0 auto;text-align:center;font-size:14px;line-height:26px');
+    sg.appendChild(rpE('div','ลงชื่อ ........................................ ครูผู้ดูแล'));sg.appendChild(rpE('div','(........................................)'));el.appendChild(sg);
+  }
+  if(sum)el.appendChild(rpE('div','เข้าร่วม = มา + สาย (รวมทุกกิจกรรมในเทอมนี้)','font-size:12px;line-height:22px;margin-top:8px;color:#607d3b'));
+  el.appendChild(rpE('div','หน้า '+no+' / '+total,'position:absolute;right:48px;bottom:18px;font-size:11px;color:#607d3b'));
+  return el;
+}
+
+async function pdfPages(){
+  var pages=[];
+  for(var t=1;t<=2;t++){
+    var d=t===Number(cv.term)?{papers:cv.papers}:await getDoc('att/'+clsKey(cv.cls)+'_'+cv.year+'-'+t);
+    var ps=(d.papers||[]).map(function(p){var q=Object.assign({},p);if(actType==='flag')q.a=actLabel('flag',p.a);return q});
+    if(!ps.length)continue;
+    var by={};ps.forEach(function(p){(by[p.a]=by[p.a]||[]).push(p)});
+    var tot={};cv.rows.forEach(function(r){tot[r.id]={n:0,m:0,l:0,k:0,s:0,a:0}});
+    Object.keys(by).forEach(function(a){
+      by[a].sort(function(x,y){return (x.w-y.w)||(x.d<y.d?-1:x.d>y.d?1:0)}).forEach(function(p,i){
+        var cnt={m:0,l:0,k:0,s:0,a:0};
+        var all=cv.rows.map(function(r,j){var v=(p.m&&p.m[r.id])||'m';if('mlksa'.indexOf(v)<0)v='m';if(actType!=='flag'&&v==='l')v='m';cnt[v]++;var o=tot[r.id];o.n++;o[v]++;return {no:j+1,id:r.id,name:r.name,v:v,note:(p.n&&p.n[r.id])||''}});
+        rpChunk(all,RPR).forEach(function(rows,k,arr){pages.push({kind:'sheet',t:t,a:a,n:i+1,w:p.w,d:p.d,rows:rows,cnt:cnt,total:all.length,cont:k>0,last:k===arr.length-1})});
+      });
+    });
+    var sr=cv.rows.map(function(r,j){return {no:j+1,id:r.id,name:r.name,o:tot[r.id]}});
+    rpChunk(sr,RPR).forEach(function(rows,k){pages.push({kind:'sum',t:t,rows:rows,cont:k>0})});
+  }
+  return pages;
+}
+
+async function exportPdf(){
+  var m=$('cvMsg'),b=$('cvPdf');
+  try{
+    if(!window.jspdf||!window.html2canvas){m.textContent='โหลดตัวสร้างไฟล์ PDF ไม่สำเร็จ';return}
+    b.disabled=true;m.textContent='กำลังเตรียมข้อมูล...';
+    var pages=await pdfPages();
+    if(!pages.length){m.textContent='ยังไม่มีกระดาษเช็คชื่อให้ส่งออก';return}
+    try{await Promise.all([document.fonts.load('400 14px Noto Sans Thai'),document.fonts.load('700 14px Noto Sans Thai')])}catch(e){}
+    var host=rpE('div',null,'position:fixed;left:-10000px;top:0;z-index:-1');document.body.appendChild(host);
+    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+    try{
+      for(var i=0;i<pages.length;i++){
+        m.textContent='กำลังสร้าง PDF หน้า '+(i+1)+' จาก '+pages.length+'...';
+        var el=rpBuild(pages[i],i+1,pages.length);host.appendChild(el);
+        var c=await window.html2canvas(el,{scale:2,backgroundColor:'#ffffff',logging:false});
+        if(i)doc.addPage();
+        doc.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297,undefined,'FAST');
+        host.removeChild(el);
+      }
+    }finally{host.remove()}
+    var name='รายงานเช็คชื่อ_'+cv.cls.replace('/','-')+'_ปี'+cv.year+'_'+(actType==='flag'?'หลัก':'ชมรม')+'.pdf';
+    doc.save(name);
+    m.textContent='ส่งออกไฟล์ PDF เรียบร้อยแล้ว';
+  }catch(e){m.textContent='ส่งออกไม่ได้: '+((e&&e.message)||'ไม่ทราบสาเหตุ')}
+  finally{b.disabled=false}
+}
+$('cvPdf').onclick=exportPdf;
+
+$("cvQ").oninput=renderCV;
+$("cvBack").onclick=async function(){
+  await flushAutoSaveCV(true);
+  $("classView").classList.add("hide");
+  $("homeView").classList.remove("hide");
+  loadHome();
+};
+
+var YEARS={"ปวช.":3,"ปวส.":2};
+Object.keys(YEARS).forEach(function(k){var o=document.createElement("option");o.textContent=k;$("cType").appendChild(o)});
+function fillYears(){var n=YEARS[$("cType").value],y=$("cYear");y.textContent="";for(var i=1;i<=n;i++){var o=document.createElement("option");o.textContent=i;y.appendChild(o)}}
+$("cType").onchange=fillYears;fillYears();
+
+$("tab-user").onclick=function(){setRole("user")};
+$("tab-admin").onclick=function(){setRole("admin")};
+$("go").onclick=login;
+$("pw").onkeydown=function(e){if(e.key==="Enter")login()};
+$("save").onclick=saveNew;
+
+var actBox = document.querySelector(".act");
+actBox.onclick = function(e){
+  if(e.target.closest(".info")) return;
+  this.classList.toggle("open");
+};
+
+$("uname").onclick=function(){$("menu").classList.toggle("hide")};
+$("avatar").onclick=function(){$("menu").classList.toggle("hide")};
+
+$("sSave").onclick=saveStu;
+$("sClear").onclick=stuClear;
+$("sQ").oninput=renderStu;
+$("sImpT").onclick=function(){$("sImp").classList.toggle("hide")};
+$("sImpGo").onclick=importStu;
+
+$("openStu").onclick=function(){
+  $("menu").classList.add("hide");
+  var c=$("sCls");c.textContent="";
+  var o=document.createElement("option");o.value="";o.textContent="ไม่ระบุชั้น";c.appendChild(o);
+  classes.forEach(function(k){var p=document.createElement("option");p.value=k;p.textContent=k;c.appendChild(p)});
+  stuClear();
+  $("mStu").classList.remove("hide");
+  loadStu();
+};
+
+$("eye").onclick=function(){var h=$("pw").type==="password";$("pw").type=h?"text":"password";$("eye").textContent=h?"ซ่อน":"แสดง";$("pw").focus()};
+$("cSave").onclick=saveClass;
+$("cDel").onclick=delClass;
+$("aSave").onclick=saveAct;
+$("out").onclick=leave;
+$("openPw").onclick=function(){$("menu").classList.add("hide");$("cmsg").textContent="";$("mPw").classList.remove("hide")};
+$("editAct").onclick=function(){
+  ["Date:date","Title:title","What:what","Prep:prep","Dress:dress","Note:note"].forEach(function(x){var k=x.split(":");$("a"+k[0]).value=act[k[1]]||""});
+  $("aImg").value="";$("aErr").textContent="";$("mAct").classList.remove("hide");
+};
+$("tClub").onclick=function(){setType("club")};
+$("tFlag").onclick=function(){setType("flag")};
+document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=function(){b.closest(".modal").classList.add("hide")}});
+
+try{var s=sessionStorage.getItem("role");if(s&&ROLES[s])enter(s)}catch(e){}
+</script>
+</body>
+</html>
